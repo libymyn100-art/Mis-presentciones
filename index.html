@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Carpeta de Predicación</title>
+  
+  <!-- Metadatos para instalar como App / Acceso directo en el teléfono -->
+  <meta name="theme-color" content="#4a6da7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Predicación">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Predicación">
+
+  <link id="app-icon-link" rel="icon" type="image/png">
+  <link id="apple-icon-link" rel="apple-touch-icon">
+  <link id="manifest-link" rel="manifest">
+
+  <style>
+    :root {
+      --primary: #4a6da7;
+      --primary-hover: #3b5887;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --border: #dce1e7;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); margin: 0; padding: 14px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    
+    button {
+      background-color: var(--primary); color: white; border: none; padding: 9px 14px;
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button:hover { background-color: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background-color: #6c757d; }
+    button.secondary:hover { background-color: #5a6268; }
+    button.danger { background-color: #dc3545; }
+    button.danger:hover { background-color: #c82333; }
+    button.info { background-color: #17a2b8; }
+    button.info:hover { background-color: #138496; }
+
+    /* Grid de Miniaturas (Solo en inicio) */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      cursor: pointer; transition: transform 0.2s; border: 1px solid var(--border); display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card img { width: 100%; height: 190px; object-fit: cover; background: #e9ecef; }
+    .card-title { padding: 10px; font-weight: 600; font-size: 0.88rem; text-align: center; }
+
+    /* Modales */
+    .modal-bg {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.55); justify-content: center; align-items: center; z-index: 100; padding: 15px;
+    }
+    .modal { background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+    .form-group input[type="text"], .form-group input[type="file"], .form-group textarea {
+      width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;
+    }
+
+    /* Vista Detalle del Tratado */
+    #detail-view { display: none; background: var(--card); padding: 16px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); align-items: center; }
+    
+    /* Botones de idiomas arriba en cuadrícula compacta 2x2 */
+    .variants-bar-top {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .variants-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .variant-btn {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      color: #1e293b;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .variant-btn.es-btn { background-color: #d9f2ff; border-color: #7dd3fc; color: #0369a1; }
+    .variant-btn.occ-btn { background-color: #d1fae5; border-color: #34d399; color: #065f46; }
+    .variant-btn.cen-btn { background-color: #fef9c3; border-color: #facc15; color: #854d0e; }
+    .variant-btn.ori-btn { background-color: #fce7f3; border-color: #f472b6; color: #9d174d; }
+    .variant-btn.active { box-shadow: 0 0 0 2px currentColor; transform: scale(0.99); }
+    .variant-btn:not(.active) { opacity: 0.85; }
+    .variant-btn:not(.active):hover { opacity: 1; filter: brightness(0.97); }
+
+    .text-section { margin-bottom: 16px; }
+    .text-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px; }
+    .text-section label { font-weight: 700; color: var(--primary); margin: 0; font-size: 0.92rem; }
+    
+    /* Selector de colores de fuente (Negro, Rojo, Azul) */
+    .color-picker-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+    }
+    .color-picker-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    .color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s;
+    }
+    .color-dot:hover { transform: scale(1.1); }
+    .color-dot.active { outline: 2px solid #4a6da7; transform: scale(1.12); }
+    .color-dot.black { background-color: #111827; }
+    .color-dot.red { background-color: #dc2626; }
+    .color-dot.blue { background-color: #1d4ed8; }
+
+    /* Editor enriquecido para cuadro superior e inferior */
+    .rich-editor {
+      width: 100%;
+      min-height: 105px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      background: #ffffff;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .rich-editor:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .rich-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    /* Cuadro del medio (Modo Lectura con citas bíblicas azules + Modo Edición) */
+    textarea.main-tract-text {
+      width: 100%;
+      min-height: 200px;
+      padding: 12px;
+      background-color: #fcfdfe;
+      border: 1.5px solid #c5d3e8;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+    textarea.main-tract-text:focus { outline: none; border-color: var(--primary); }
+
+    .tract-reader-view {
+      width: 100%;
+      min-height: 200px;
+      padding: 13px;
+      background-color: #fcfdfe;
+      border: 1.5px solid #c5d3e8;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: #1e293b;
+    }
+    .bible-ref {
+      color: #1d4ed8;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      background-color: #eff6ff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .bible-ref:hover {
+      background-color: #dbeafe;
+    }
+
+    /* Tarjeta desplegable de texto bíblico al hacer clic en una cita azul */
+    .scripture-popup-box {
+      display: none;
+      margin-top: 10px;
+      background-color: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.12);
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .scripture-popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .scripture-popup-title {
+      font-weight: 700;
+      color: #1e40af;
+      font-size: 0.95rem;
+    }
+    .close-x-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 6px;
+      background-color: #64748b;
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-x-btn:hover {
+      background-color: #475569;
+    }
+    .scripture-textarea {
+      width: 100%;
+      min-height: 95px;
+      padding: 10px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      background-color: #ffffff;
+      color: #1e293b;
+      resize: vertical;
+    }
+    .scripture-textarea:focus { outline: none; border-color: #2563eb; }
+
+    .status-msg { font-size: 0.82rem; color: #28a745; margin-top: 4px; height: 18px; }
+    .small-btn { padding: 5px 10px; font-size: 0.8rem; }
+    .install-steps { line-height: 1.6; font-size: 0.95rem; padding-left: 20px; }
+    .install-steps li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- VISTA PRINCIPAL (CARPETA DE MINIATURAS) -->
+  <div id="home-view">
+    <header>
+      <h1>💼 Carpeta de Predicación</h1>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="info" onclick="openInstallModal()">📲 Instalar en teléfono</button>
+        <button type="button" onclick="openModal()">+ Nuevo Tratado</button>
+      </div>
+    </header>
+    <div id="tracts-grid" class="grid"></div>
+  </div>
+
+  <!-- VISTA DETALLE -->
+  <div id="detail-view">
+    <div class="toolbar">
+      <button type="button" class="secondary small-btn" onclick="goHome()">← Volver</button>
+      <h2 id="detail-title" style="margin: 0; font-size: 1.15rem; flex: 1; text-align: center;"></h2>
+      <button type="button" class="danger small-btn" onclick="deleteCurrentTract()">🗑️ Eliminar</button>
+    </div>
+
+    <!-- BOTONES DE IDIOMAS ARRIBA (2 por fila, tonos pastel luminosos) -->
+    <div class="variants-bar-top">
+      <div id="variants-buttons-container" class="variants-grid"></div>
+    </div>
+
+    <!-- 1. CUADRO DE TEXTO ARRIBA (Con selector de color Negro, Rojo y Azul) -->
+    <div class="text-section">
+      <div class="text-section-header">
+        <label id="label-top-box">💬 Introducción / Presentación (Español):</label>
+        <div class="color-picker-group" title="Elige el color para escribir o cambiar texto seleccionado">
+          <span class="color-picker-label">Color:</span>
+          <button type="button" class="color-dot black active" data-editor="top" data-color="#111827" onclick="setEditorColor('top', '#111827', this)" title="Negro"></button>
+          <button type="button" class="color-dot red" data-editor="top" data-color="#dc2626" onclick="setEditorColor('top', '#dc2626', this)" title="Rojo"></button>
+          <button type="button" class="color-dot blue" data-editor="top" data-color="#1d4ed8" onclick="setEditorColor('top', '#1d4ed8', this)" title="Azul"></button>
+        </div>
+      </div>
+      <div id="top-text-editor" class="rich-editor" contenteditable="true" data-placeholder="Escribe aquí tu saludo o presentación (puedes cambiar el color de la letra arriba)..." oninput="saveCurrentPage()"></div>
+    </div>
+
+    <!-- 2. CUADRO DE TEXTO EN MEDIO (Texto del Tratado con citas bíblicas interactivas en azul) -->
+    <div class="text-section">
+      <div class="text-section-header">
+        <label id="label-middle-box">📄 Texto del tratado (Español):</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="toggle-edit-middle-btn" class="small-btn" onclick="toggleMiddleEditMode()">✏️ Editar texto</button>
+          <button type="button" class="secondary small-btn" onclick="document.getElementById('txt-upload').click()">📂 Cargar .txt</button>
+          <input type="file" id="txt-upload" accept=".txt,text/plain" style="display:none" onchange="handleTxtUpload(event)">
+        </div>
+      </div>
+
+      <!-- Vista Lectura (Muestra textos bíblicos en azul clicables) -->
+      <div id="middle-reader-view" class="tract-reader-view"></div>
+
+      <!-- Vista Edición (Para pegar/escribir o modificar el texto del tratado) -->
+      <textarea id="middle-text-box" class="main-tract-text" style="display:none;" placeholder="Pega aquí el texto del tratado. Las citas bíblicas (ej. Juan 3:16, Salmo 37:29) se pondrán en azul automáticamente al finalizar..." oninput="saveCurrentPage()"></textarea>
+
+      <!-- Cuadro desplegable del Texto Bíblico seleccionado con botón X -->
+      <div id="scripture-popup" class="scripture-popup-box">
+        <div class="scripture-popup-header">
+          <span id="scripture-popup-title" class="scripture-popup-title">📖 Texto bíblico</span>
+          <button type="button" class="close-x-btn" onclick="closeScripturePopup()" title="Cerrar">✕</button>
+        </div>
+        <textarea id="scripture-popup-textarea" class="scripture-textarea" placeholder="Escribe o pega aquí el versículo bíblico..." oninput="saveCurrentScripture()"></textarea>
+      </div>
+    </div>
+
+    <!-- 3. CUADRO DE TEXTO ABAJO (Con selector de color Negro, Rojo y Azul) -->
+    <div class="text-section">
+      <div class="text-section-header">
+        <label id="label-bottom-box">📝 Conclusión, textos y observaciones (Español):</label>
+        <div class="color-picker-group" title="Elige el color para escribir o cambiar texto seleccionado">
+          <span class="color-picker-label">Color:</span>
+          <button type="button" class="color-dot black active" data-editor="bottom" data-color="#111827" onclick="setEditorColor('bottom', '#111827', this)" title="Negro"></button>
+          <button type="button" class="color-dot red" data-editor="bottom" data-color="#dc2626" onclick="setEditorColor('bottom', '#dc2626', this)" title="Rojo"></button>
+          <button type="button" class="color-dot blue" data-editor="bottom" data-color="#1d4ed8" onclick="setEditorColor('bottom', '#1d4ed8', this)" title="Azul"></button>
+        </div>
+      </div>
+      <div id="bottom-text-editor" class="rich-editor" contenteditable="true" data-placeholder="Escribe aquí la conclusión, preguntas para revisita o notas..." oninput="saveCurrentPage()"></div>
+      <div id="save-status" class="status-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PARA AGREGAR TRATADO -->
+<div id="add-modal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-top:0;">Agregar Nuevo Tratado</h3>
+    <div class="form-group">
+      <label>Título del tratado:</label>
+      <input type="text" id="new-title" placeholder="Ej. ¿Volverán a vivir los muertos?">
+    </div>
+    <div class="form-group">
+      <label>Imagen de portada (miniatura para la carpeta):</label>
+      <input type="file" id="new-img" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>Archivo de texto del tratado en Español (.txt) (opcional):</label>
+      <input type="file" id="new-txt-file" accept=".txt,text/plain" style="margin-bottom:8px;" onchange="loadNewTxtFile(event)">
+      <textarea id="new-tract-text" rows="4" placeholder="Sube un archivo .txt o pega aquí el texto del tratado en español..."></textarea>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button type="button" class="secondary" onclick="closeModal()">Cancelar</button>
+      <button type="button" id="save-tract-btn" onclick="addNewTract()">Guardar Tratado</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INSTRUCCIONES DE ACCESO DIRECTO -->
+<div id="install-modal" class="modal-bg">
+  <div class="modal">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+      <img id="preview-icon" src="" alt="Icono" style="width:56px; height:56px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+      <div>
+        <h3 style="margin:0;">Agregar a pantalla de inicio</h3>
+        <small style="color:#6c757d;">Acceso directo con icono de predicación</small>
+      </div>
+    </div>
+    <p style="font-size:0.9rem; margin-bottom:10px;">Para tener esta carpeta como una aplicación en la pantalla principal de tu teléfono:</p>
+    <ul class="install-steps">
+      <li><strong>En Android (Chrome):</strong> Toca los <strong>tres puntos (⋮)</strong> arriba a la derecha y selecciona <em>"Agregar a la pantalla principal"</em> o <em>"Instalar aplicación"</em>.</li>
+      <li><strong>En iPhone / iPad (Safari):</strong> Toca el botón <strong>Compartir (cuadro con flecha hacia arriba)</strong> abajo en el centro y elige <em>"Agregar a inicio"</em>.</li>
+    </ul>
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="button" onclick="closeInstallModal()">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LANG_PAGES = {
+    es: { name: "Español", btnClass: "es-btn" },
+    occidental: { name: "Kaqchikel Occidental", btnClass: "occ-btn" },
+    central: { name: "Kaqchikel Central", btnClass: "cen-btn" },
+    oriental: { name: "Kaqchikel Oriental", btnClass: "ori-btn" }
+  };
+
+  function drawRoundRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function setupAppIcon() {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#4a6da7';
+      drawRoundRect(ctx, 0, 0, 512, 512, 100);
+      ctx.fill();
+
+      ctx.lineWidth = 24;
+      ctx.strokeStyle = '#ffffff';
+      drawRoundRect(ctx, 196, 95, 120, 55, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      drawRoundRect(ctx, 96, 140, 320, 230, 28);
+      ctx.fill();
+
+      ctx.strokeStyle = '#4a6da7';
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(96, 235);
+      ctx.quadraticCurveTo(256, 275, 416, 235);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f4b400';
+      drawRoundRect(ctx, 232, 225, 48, 42, 10);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PREDICACIÓN', 256, 442);
+
+      const iconDataUrl = canvas.toDataURL('image/png');
+      document.getElementById('app-icon-link').href = iconDataUrl;
+      document.getElementById('apple-icon-link').href = iconDataUrl;
+      document.getElementById('preview-icon').src = iconDataUrl;
+
+      const manifest = {
+        name: "Carpeta de Predicación",
+        short_name: "Predicación",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f4f6f9",
+        theme_color: "#4a6da7",
+        icons: [{
+          src: iconDataUrl,
+          sizes: "512x512",
+          type: "image/png"
+        }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+      document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+    } catch (err) {
+      console.warn("Aviso al generar icono:", err);
+    }
+  }
+  setupAppIcon();
+
+  let db = null;
+  let tracts = [];
+  let currentId = null;
+  let currentLang = "es";
+  let isEditingMiddle = false;
+  let activeScriptureKey = null;
+  const STORAGE_KEY = "CarpetaJW_Kaqchikel_v7";
+
+  function initStorage() {
+    if (!window.indexedDB) {
+      loadFromLocalStorage();
+      return;
+    }
+    try {
+      const request = indexedDB.open("CarpetaJW_DB_v7", 1);
+      request.onupgradeneeded = e => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains("tracts")) {
+          db.createObjectStore("tracts", { keyPath: "id" });
+        }
+      };
+      request.onsuccess = e => {
+        db = e.target.result;
+        loadTracts();
+      };
+      request.onerror = () => {
+        db = null;
+        loadFromLocalStorage();
+      };
+    } catch (e) {
+      db = null;
+      loadFromLocalStorage();
+    }
+  }
+
+  function loadFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      tracts = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      tracts = [];
+    }
+    if (tracts.length === 0) createDefaultTract();
+    else renderGrid();
+  }
+
+  function syncLocalStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tracts));
+    } catch (e) {
+      console.warn("Almacenamiento local lleno, usando IndexedDB.");
+    }
+  }
+
+  function loadTracts() {
+    if (!db) {
+      loadFromLocalStorage();
+      return;
+    }
+    try {
+      const tx = db.transaction("tracts", "readonly");
+      const store = tx.objectStore("tracts");
+      const req = store.getAll();
+      req.onsuccess = () => {
+        tracts = req.result || [];
+        syncLocalStorage();
+        if (tracts.length === 0) createDefaultTract();
+        else renderGrid();
+      };
+      req.onerror = () => loadFromLocalStorage();
+    } catch (e) {
+      loadFromLocalStorage();
+    }
+  }
+
+  function createEmptyPages(defaultSpanishMiddle = "") {
+    return {
+      es: { topHtml: "", middle: defaultSpanishMiddle, bottomHtml: "", scriptures: {} },
+      occidental: { topHtml: "", middle: "", bottomHtml: "", scriptures: {} },
+      central: { topHtml: "", middle: "", bottomHtml: "", scriptures: {} },
+      oriental: { topHtml: "", middle: "", bottomHtml: "", scriptures: {} }
+    };
+  }
+
+  function createDefaultTract() {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="#4a6da7"/><text x="150" y="175" font-family="sans-serif" font-size="22" fill="white" text-anchor="middle" font-weight="bold">Tratado de Ejemplo</text><text x="150" y="210" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Español + 3 variantes</text><text x="150" y="232" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Con citas interactivas</text></svg>`;
+    const pages = createEmptyPages(
+      "¿Qué dice la Biblia sobre el futuro?\n\nEn Salmo 37:29 leemos una hermosa promesa para la humanidad. Además, en Apocalipsis 21:4 Dios promete eliminar el dolor y la muerte.\n\nToca cualquiera de las citas en azul (como Salmo 37:29) para escribir y abrir el texto bíblico."
+    );
+    pages.es.topHtml = '<span style="color: rgb(17, 24, 39);">Buenos días. </span><span style="color: rgb(29, 78, 216);">Estamos visitando a los vecinos</span><span style="color: rgb(17, 24, 39);"> para compartir una breve idea bíblica.</span>';
+    pages.es.bottomHtml = '<span style="color: rgb(220, 38, 38);">Nota importante:</span><span style="color: rgb(17, 24, 39);"> Dejar pendiente la pregunta de la contraportada para la próxima visita.</span>';
+    pages.es.scriptures["Salmo 37:29"] = "“Los justos heredarán la tierra y vivirán en ella para siempre.” (Salmo 37:29)";
+
+    const sample = {
+      id: Date.now(),
+      title: "Tratado de Ejemplo",
+      image: "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg))),
+      pages: pages
+    };
+    saveToDB(sample, () => {
+      if (db) loadTracts();
+      else renderGrid();
+    });
+  }
+
+  function saveToDB(item, callback) {
+    const idx = tracts.findIndex(t => t.id === item.id);
+    if (idx >= 0) tracts[idx] = item;
+    else tracts.push(item);
+    syncLocalStorage();
+
+    if (!db) {
+      if (callback) callback();
+      return;
+    }
+
+    try {
+      const tx = db.transaction("tracts", "readwrite");
+      tx.objectStore("tracts").put(item);
+      tx.oncomplete = () => { if (callback) callback(); };
+      tx.onerror = () => { if (callback) callback(); };
+    } catch (e) {
+      if (callback) callback();
+    }
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = event => {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 450;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(event.target.result);
+      };
+      reader.onerror = error => reject(error);
+    });
+  }
+
+  function readTextFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsText(file, "UTF-8");
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+    });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById("tracts-grid");
+    grid.innerHTML = "";
+    tracts.forEach(t => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.onclick = () => openTract(t.id, "es");
+      card.innerHTML = `
+        <img src="${t.image}" alt="${t.title}">
+        <div class="card-title">${t.title}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function openModal() { document.getElementById("add-modal").style.display = "flex"; }
+  function closeModal() {
+    document.getElementById("add-modal").style.display = "none";
+    document.getElementById("new-title").value = "";
+    document.getElementById("new-img").value = "";
+    document.getElementById("new-txt-file").value = "";
+    document.getElementById("new-tract-text").value = "";
+  }
+
+  function openInstallModal() { document.getElementById("install-modal").style.display = "flex"; }
+  function closeInstallModal() { document.getElementById("install-modal").style.display = "none"; }
+
+  async function loadNewTxtFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const text = await readTextFile(file);
+      document.getElementById("new-tract-text").value = text;
+    } catch (err) {
+      alert("No se pudo leer el archivo de texto.");
+    }
+  }
+
+  async function addNewTract() {
+    const title = document.getElementById("new-title").value.trim();
+    const imgInput = document.getElementById("new-img");
+    const imgFile = imgInput.files && imgInput.files[0];
+    const tractText = document.getElementById("new-tract-text").value;
+    const saveBtn = document.getElementById("save-tract-btn");
+
+    if (!title) {
+      alert("Por favor escribe el título del tratado.");
+      return;
+    }
+    if (!imgFile) {
+      alert("Por favor selecciona una imagen de portada.");
+      return;
+    }
+
+    try {
+      saveBtn.disabled = true;
+      saveBtn.innerText = "Guardando...";
+
+      const imgData = await compressImage(imgFile);
+
+      const newItem = {
+        id: Date.now(),
+        title: title,
+        image: imgData,
+        pages: createEmptyPages(tractText)
+      };
+
+      saveToDB(newItem, () => {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "Guardar Tratado";
+        closeModal();
+        renderGrid();
+      });
+    } catch (err) {
+      saveBtn.disabled = false;
+      saveBtn.innerText = "Guardar Tratado";
+      alert("Ocurrió un error al procesar la imagen: " + err.message);
+    }
+  }
+
+  function ensureTractPages(tract) {
+    if (!tract.pages) {
+      tract.pages = createEmptyPages(tract.tractText || "");
+    }
+    ["es", "occidental", "central", "oriental"].forEach(k => {
+      if (!tract.pages[k]) {
+        tract.pages[k] = { topHtml: "", middle: "", bottomHtml: "", scriptures: {} };
+      }
+      if (tract.pages[k].top && !tract.pages[k].topHtml) {
+        tract.pages[k].topHtml = escapeHtml(tract.pages[k].top);
+      }
+      if (tract.pages[k].bottom && !tract.pages[k].bottomHtml) {
+        tract.pages[k].bottomHtml = escapeHtml(tract.pages[k].bottom);
+      }
+      if (!tract.pages[k].scriptures) {
+        tract.pages[k].scriptures = {};
+      }
+    });
+  }
+
+  function setEditorColor(editorType, hexColor, btnEl) {
+    const editorId = editorType === 'top' ? 'top-text-editor' : 'bottom-text-editor';
+    const editor = document.getElementById(editorId);
+
+    const parent = btnEl.parentElement;
+    parent.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('active'));
+    btnEl.classList.add('active');
+
+    editor.focus();
+    try {
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand('foreColor', false, hexColor);
+    } catch (e) {
+      console.warn("No se pudo aplicar color:", e);
+    }
+    saveCurrentPage();
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function renderMiddleWithBibleRefs(rawText) {
+    const readerEl = document.getElementById("middle-reader-view");
+    if (!rawText || !rawText.trim()) {
+      readerEl.innerHTML = '<span style="color:#94a3b8;">No hay texto aún. Toca "✏️ Editar texto" o "📂 Cargar .txt" para agregar el tratado.</span>';
+      return;
+    }
+
+    const escaped = escapeHtml(rawText);
+    const bibleRegex = /\b(?:[123]\s*)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}(?:\s+de\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?\.?\s+\d{1,3}:\d{1,3}(?:\s*[-–,]\s*\d{1,3})*/g;
+
+    const highlightedHtml = escaped.replace(bibleRegex, (match) => {
+      const cleanRef = match.trim();
+      return `<span class="bible-ref" onclick="toggleScripturePopup('${cleanRef.replace(/'/g, "\\'")}')">${match}</span>`;
+    });
+
+    readerEl.innerHTML = highlightedHtml;
+  }
+
+  function toggleMiddleEditMode() {
+    isEditingMiddle = !isEditingMiddle;
+    const readerEl = document.getElementById("middle-reader-view");
+    const textareaEl = document.getElementById("middle-text-box");
+    const btnEl = document.getElementById("toggle-edit-middle-btn");
+
+    if (isEditingMiddle) {
+      closeScripturePopup();
+      readerEl.style.display = "none";
+      textareaEl.style.display = "block";
+      btnEl.innerText = "✓ Listo (ver citas en azul)";
+      textareaEl.focus();
+    } else {
+      textareaEl.style.display = "none";
+      readerEl.style.display = "block";
+      btnEl.innerText = "✏️ Editar texto";
+      renderMiddleWithBibleRefs(textareaEl.value);
+    }
+  }
+
+  function toggleScripturePopup(refKey) {
+    const popup = document.getElementById("scripture-popup");
+    const titleEl = document.getElementById("scripture-popup-title");
+    const textareaEl = document.getElementById("scripture-popup-textarea");
+
+    if (popup.style.display === "block" && activeScriptureKey === refKey) {
+      closeScripturePopup();
+      return;
+    }
+
+    const tract = tracts.find(t => t.id === currentId);
+    if (!tract) return;
+    ensureTractPages(tract);
+
+    activeScriptureKey = refKey;
+    titleEl.innerText = `📖 Texto bíblico: ${refKey}`;
+    textareaEl.value = tract.pages[currentLang].scriptures[refKey] || "";
+    popup.style.display = "block";
+    popup.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function closeScripturePopup() {
+    document.getElementById("scripture-popup").style.display = "none";
+    activeScriptureKey = null;
+  }
+
+  function saveCurrentScripture() {
+    if (!activeScriptureKey) return;
+    const tract = tracts.find(t => t.id === currentId);
+    if (!tract) return;
+    ensureTractPages(tract);
+
+    tract.pages[currentLang].scriptures[activeScriptureKey] = document.getElementById("scripture-popup-textarea").value;
+    saveToDB(tract, () => {
+      showSavedStatus();
+    });
+  }
+
+  function openTract(id, langKey = "es") {
+    currentId = id;
+    currentLang = langKey;
+    isEditingMiddle = false;
+    closeScripturePopup();
+
+    const tract = tracts.find(t => t.id === id);
+    if (!tract) return;
+
+    ensureTractPages(tract);
+
+    document.getElementById("home-view").style.display = "none";
+    document.getElementById("detail-view").style.display = "block";
+    document.getElementById("detail-title").innerText = tract.title;
+
+    const langInfo = LANG_PAGES[langKey];
+    document.getElementById("label-top-box").innerText = `💬 Introducción / Presentación (${langInfo.name}):`;
+    document.getElementById("label-middle-box").innerText = `📄 Texto del tratado (${langInfo.name}):`;
+    document.getElementById("label-bottom-box").innerText = `📝 Conclusión, textos y observaciones (${langInfo.name}):`;
+
+    const pageData = tract.pages[langKey];
+    document.getElementById("top-text-editor").innerHTML = pageData.topHtml || "";
+    document.getElementById("middle-text-box").value = pageData.middle || "";
+    document.getElementById("bottom-text-editor").innerHTML = pageData.bottomHtml || "";
+
+    document.getElementById("middle-text-box").style.display = "none";
+    document.getElementById("middle-reader-view").style.display = "block";
+    document.getElementById("toggle-edit-middle-btn").innerText = "✏️ Editar texto";
+    renderMiddleWithBibleRefs(pageData.middle || "");
+
+    renderLanguageButtons(langKey);
+  }
+
+  function renderLanguageButtons(activeLang) {
+    const container = document.getElementById("variants-buttons-container");
+    container.innerHTML = "";
+
+    Object.keys(LANG_PAGES).forEach(key => {
+      const info = LANG_PAGES[key];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isActive = key === activeLang;
+      btn.className = `variant-btn ${info.btnClass} ${isActive ? 'active' : ''}`;
+      btn.innerText = isActive ? `✓ ${info.name}` : info.name;
+      btn.onclick = () => openTract(currentId, key);
+      container.appendChild(btn);
+    });
+  }
+
+  async function handleTxtUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const tract = tracts.find(t => t.id === currentId);
+    if (!tract) return;
+
+    try {
+      const text = await readTextFile(file);
+      ensureTractPages(tract);
+      tract.pages[currentLang].middle = text;
+      document.getElementById("middle-text-box").value = text;
+
+      isEditingMiddle = false;
+      document.getElementById("middle-text-box").style.display = "none";
+      document.getElementById("middle-reader-view").style.display = "block";
+      document.getElementById("toggle-edit-middle-btn").innerText = "✏️ Editar texto";
+      renderMiddleWithBibleRefs(text);
+
+      saveToDB(tract, () => {
+        showSavedStatus();
+      });
+    } catch (err) {
+      alert("Error al cargar el archivo de texto.");
+    }
+    event.target.value = "";
+  }
+
+  function saveCurrentPage() {
+    const tract = tracts.find(t => t.id === currentId);
+    if (!tract) return;
+
+    ensureTractPages(tract);
+    tract.pages[currentLang].topHtml = document.getElementById("top-text-editor").innerHTML;
+    tract.pages[currentLang].middle = document.getElementById("middle-text-box").value;
+    tract.pages[currentLang].bottomHtml = document.getElementById("bottom-text-editor").innerHTML;
+
+    saveToDB(tract, () => {
+      showSavedStatus();
+    });
+  }
+
+  function showSavedStatus() {
+    const status = document.getElementById("save-status");
+    status.innerText = "✓ Guardado automáticamente";
+    setTimeout(() => { status.innerText = ""; }, 2000);
+  }
+
+  function deleteCurrentTract() {
+    if (!confirm("¿Seguro que deseas eliminar este tratado y todas sus traducciones?")) return;
+    tracts = tracts.filter(t => t.id !== currentId);
+    syncLocalStorage();
+
+    if (db) {
+      try {
+        const tx = db.transaction("tracts", "readwrite");
+        tx.objectStore("tracts").delete(currentId);
+        tx.oncomplete = () => {
+          goHome();
+          renderGrid();
+        };
+      } catch (e) {
+        goHome();
+        renderGrid();
+      }
+    } else {
+      goHome();
+      renderGrid();
+    }
+  }
+
+  function goHome() {
+    closeScripturePopup();
+    document.getElementById("detail-view").style.display = "none";
+    document.getElementById("home-view").style.display = "block";
+    currentId = null;
+    currentLang = "es";
+  }
+
+  initStorage();
+</script>
+</body>
+</html>
