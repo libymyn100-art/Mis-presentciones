@@ -164,6 +164,42 @@
       pointer-events: none;
     }
 
+    /* Caja de audio local */
+    .audio-box {
+      margin-top: 8px;
+      background-color: #f8fafc;
+      border: 1px solid #dbe3ec;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .audio-box.in-popup {
+      background-color: #ffffff;
+      border-color: #bfdbfe;
+    }
+    .audio-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .audio-file-name {
+      font-size: 0.8rem;
+      color: #475569;
+      font-weight: 600;
+      flex: 1;
+      min-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .audio-player {
+      width: 100%;
+      height: 36px;
+      margin-top: 8px;
+      border-radius: 6px;
+    }
+
     /* Cuadro del medio (Modo Lectura con citas bíblicas azules + Modo Edición) */
     textarea.main-tract-text {
       width: 100%;
@@ -300,7 +336,7 @@
       <div id="variants-buttons-container" class="variants-grid"></div>
     </div>
 
-    <!-- 1. CUADRO DE TEXTO ARRIBA (Con selector de color Negro, Rojo y Azul) -->
+    <!-- 1. CUADRO DE TEXTO ARRIBA (Con selector de color Negro, Rojo y Azul + Audio local) -->
     <div class="text-section">
       <div class="text-section-header">
         <label id="label-top-box">💬 Introducción / Presentación (Español):</label>
@@ -312,6 +348,19 @@
         </div>
       </div>
       <div id="top-text-editor" class="rich-editor" contenteditable="true" data-placeholder="Escribe aquí tu saludo o presentación (puedes cambiar el color de la letra arriba)..." oninput="saveCurrentPage()"></div>
+
+      <!-- Audio local debajo del primer cuadro -->
+      <div class="audio-box">
+        <div class="audio-controls-row">
+          <span id="top-audio-name" class="audio-file-name">Sin audio guardado</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" id="top-audio-btn" class="secondary small-btn" onclick="document.getElementById('top-audio-input').click()">🎵 Agregar audio</button>
+            <button type="button" id="top-audio-del" class="danger small-btn" style="display:none;" onclick="deleteTopAudio()" title="Eliminar audio">🗑️</button>
+          </div>
+          <input type="file" id="top-audio-input" accept="audio/*" style="display:none;" onchange="handleTopAudioUpload(event)">
+        </div>
+        <audio id="top-audio-player" class="audio-player" controls style="display:none;"></audio>
+      </div>
     </div>
 
     <!-- 2. CUADRO DE TEXTO EN MEDIO (Texto del Tratado con citas bíblicas interactivas en azul) -->
@@ -331,13 +380,26 @@
       <!-- Vista Edición (Para pegar/escribir o modificar el texto del tratado) -->
       <textarea id="middle-text-box" class="main-tract-text" style="display:none;" placeholder="Pega aquí el texto del tratado. Las citas bíblicas (ej. Juan 3:16, Salmo 37:29) se pondrán en azul automáticamente al finalizar..." oninput="saveCurrentPage()"></textarea>
 
-      <!-- Cuadro desplegable del Texto Bíblico seleccionado con botón X -->
+      <!-- Cuadro desplegable del Texto Bíblico seleccionado con botón X + Audio local -->
       <div id="scripture-popup" class="scripture-popup-box">
         <div class="scripture-popup-header">
           <span id="scripture-popup-title" class="scripture-popup-title">📖 Texto bíblico</span>
           <button type="button" class="close-x-btn" onclick="closeScripturePopup()" title="Cerrar">✕</button>
         </div>
         <textarea id="scripture-popup-textarea" class="scripture-textarea" placeholder="Escribe o pega aquí el versículo bíblico..." oninput="saveCurrentScripture()"></textarea>
+
+        <!-- Audio local dentro del recuadro de la cita bíblica -->
+        <div class="audio-box in-popup">
+          <div class="audio-controls-row">
+            <span id="scripture-audio-name" class="audio-file-name">Sin audio para esta cita</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" id="scripture-audio-btn" class="secondary small-btn" onclick="document.getElementById('scripture-audio-input').click()">🎵 Agregar audio</button>
+              <button type="button" id="scripture-audio-del" class="danger small-btn" style="display:none;" onclick="deleteScriptureAudio()" title="Eliminar audio">🗑️</button>
+            </div>
+            <input type="file" id="scripture-audio-input" accept="audio/*" style="display:none;" onchange="handleScriptureAudioUpload(event)">
+          </div>
+          <audio id="scripture-audio-player" class="audio-player" controls style="display:none;"></audio>
+        </div>
       </div>
     </div>
 
@@ -493,6 +555,8 @@
   let currentLang = "es";
   let isEditingMiddle = false;
   let activeScriptureKey = null;
+  let topAudioObjectUrl = null;
+  let scriptureAudioObjectUrl = null;
   const STORAGE_KEY = "CarpetaJW_Kaqchikel_v7";
 
   function initStorage() {
@@ -501,11 +565,14 @@
       return;
     }
     try {
-      const request = indexedDB.open("CarpetaJW_DB_v7", 1);
+      const request = indexedDB.open("CarpetaJW_DB_v7", 2);
       request.onupgradeneeded = e => {
         db = e.target.result;
         if (!db.objectStoreNames.contains("tracts")) {
           db.createObjectStore("tracts", { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains("audios")) {
+          db.createObjectStore("audios", { keyPath: "key" });
         }
       };
       request.onsuccess = e => {
@@ -562,6 +629,192 @@
     }
   }
 
+  // --- FUNCIONES DE ALMACENAMIENTO LOCAL DE AUDIO (INDEXEDDB) ---
+  function getTopAudioKey(tractId, langKey) {
+    return `top_${tractId}_${langKey}`;
+  }
+
+  function getScriptureAudioKey(tractId, langKey, refKey) {
+    return `ref_${tractId}_${langKey}_${refKey}`;
+  }
+
+  function saveAudioRecord(key, file, callback) {
+    if (!db) {
+      alert("Tu navegador no permite almacenamiento local de audios (IndexedDB).");
+      return;
+    }
+    try {
+      const tx = db.transaction("audios", "readwrite");
+      tx.objectStore("audios").put({
+        key: key,
+        tractId: currentId,
+        name: file.name,
+        type: file.type,
+        blob: file
+      });
+      tx.oncomplete = () => {
+        showSavedStatus();
+        if (callback) callback();
+      };
+      tx.onerror = () => alert("No se pudo guardar el audio localmente.");
+    } catch (e) {
+      alert("Error al guardar el audio: " + e.message);
+    }
+  }
+
+  function getAudioRecord(key, callback) {
+    if (!db) {
+      callback(null);
+      return;
+    }
+    try {
+      const tx = db.transaction("audios", "readonly");
+      const req = tx.objectStore("audios").get(key);
+      req.onsuccess = () => callback(req.result || null);
+      req.onerror = () => callback(null);
+    } catch (e) {
+      callback(null);
+    }
+  }
+
+  function deleteAudioRecord(key, callback) {
+    if (!db) {
+      if (callback) callback();
+      return;
+    }
+    try {
+      const tx = db.transaction("audios", "readwrite");
+      tx.objectStore("audios").delete(key);
+      tx.oncomplete = () => {
+        showSavedStatus();
+        if (callback) callback();
+      };
+    } catch (e) {
+      if (callback) callback();
+    }
+  }
+
+  function deleteAllAudiosForTract(tractId) {
+    if (!db) return;
+    try {
+      const tx = db.transaction("audios", "readwrite");
+      const store = tx.objectStore("audios");
+      const req = store.openCursor();
+      req.onsuccess = e => {
+        const cursor = e.target.result;
+        if (cursor) {
+          if (cursor.value.tractId === tractId) {
+            cursor.delete();
+          }
+          cursor.continue();
+        }
+      };
+    } catch (e) {
+      console.warn("No se pudieron limpiar los audios del tratado:", e);
+    }
+  }
+
+  function stopAndResetTopAudioUI() {
+    const player = document.getElementById("top-audio-player");
+    player.pause();
+    player.removeAttribute("src");
+    player.style.display = "none";
+    if (topAudioObjectUrl) {
+      URL.revokeObjectURL(topAudioObjectUrl);
+      topAudioObjectUrl = null;
+    }
+    document.getElementById("top-audio-name").innerText = "Sin audio guardado";
+    document.getElementById("top-audio-btn").innerText = "🎵 Agregar audio";
+    document.getElementById("top-audio-del").style.display = "none";
+  }
+
+  function loadTopAudioUI() {
+    stopAndResetTopAudioUI();
+    if (!currentId) return;
+    const key = getTopAudioKey(currentId, currentLang);
+    getAudioRecord(key, record => {
+      if (record && record.blob) {
+        topAudioObjectUrl = URL.createObjectURL(record.blob);
+        const player = document.getElementById("top-audio-player");
+        player.src = topAudioObjectUrl;
+        player.style.display = "block";
+        document.getElementById("top-audio-name").innerText = "🔊 " + record.name;
+        document.getElementById("top-audio-btn").innerText = "🔄 Cambiar audio";
+        document.getElementById("top-audio-del").style.display = "inline-flex";
+      }
+    });
+  }
+
+  function handleTopAudioUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file || !currentId) return;
+    const key = getTopAudioKey(currentId, currentLang);
+    saveAudioRecord(key, file, () => {
+      loadTopAudioUI();
+    });
+    event.target.value = "";
+  }
+
+  function deleteTopAudio() {
+    if (!currentId) return;
+    if (!confirm("¿Eliminar el audio de esta introducción?")) return;
+    const key = getTopAudioKey(currentId, currentLang);
+    deleteAudioRecord(key, () => {
+      stopAndResetTopAudioUI();
+    });
+  }
+
+  function stopAndResetScriptureAudioUI() {
+    const player = document.getElementById("scripture-audio-player");
+    player.pause();
+    player.removeAttribute("src");
+    player.style.display = "none";
+    if (scriptureAudioObjectUrl) {
+      URL.revokeObjectURL(scriptureAudioObjectUrl);
+      scriptureAudioObjectUrl = null;
+    }
+    document.getElementById("scripture-audio-name").innerText = "Sin audio para esta cita";
+    document.getElementById("scripture-audio-btn").innerText = "🎵 Agregar audio";
+    document.getElementById("scripture-audio-del").style.display = "none";
+  }
+
+  function loadScriptureAudioUI(refKey) {
+    stopAndResetScriptureAudioUI();
+    if (!currentId || !refKey) return;
+    const key = getScriptureAudioKey(currentId, currentLang, refKey);
+    getAudioRecord(key, record => {
+      if (record && record.blob && activeScriptureKey === refKey) {
+        scriptureAudioObjectUrl = URL.createObjectURL(record.blob);
+        const player = document.getElementById("scripture-audio-player");
+        player.src = scriptureAudioObjectUrl;
+        player.style.display = "block";
+        document.getElementById("scripture-audio-name").innerText = "🔊 " + record.name;
+        document.getElementById("scripture-audio-btn").innerText = "🔄 Cambiar audio";
+        document.getElementById("scripture-audio-del").style.display = "inline-flex";
+      }
+    });
+  }
+
+  function handleScriptureAudioUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file || !currentId || !activeScriptureKey) return;
+    const key = getScriptureAudioKey(currentId, currentLang, activeScriptureKey);
+    saveAudioRecord(key, file, () => {
+      loadScriptureAudioUI(activeScriptureKey);
+    });
+    event.target.value = "";
+  }
+
+  function deleteScriptureAudio() {
+    if (!currentId || !activeScriptureKey) return;
+    if (!confirm("¿Eliminar el audio de esta cita bíblica?")) return;
+    const key = getScriptureAudioKey(currentId, currentLang, activeScriptureKey);
+    deleteAudioRecord(key, () => {
+      stopAndResetScriptureAudioUI();
+    });
+  }
+  // --- FIN FUNCIONES DE AUDIO ---
+
   function createEmptyPages(defaultSpanishMiddle = "") {
     return {
       es: { topHtml: "", middle: defaultSpanishMiddle, bottomHtml: "", scriptures: {} },
@@ -572,7 +825,7 @@
   }
 
   function createDefaultTract() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="#4a6da7"/><text x="150" y="175" font-family="sans-serif" font-size="22" fill="white" text-anchor="middle" font-weight="bold">Tratado de Ejemplo</text><text x="150" y="210" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Español + 3 variantes</text><text x="150" y="232" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Con citas interactivas</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="#4a6da7"/><text x="150" y="175" font-family="sans-serif" font-size="22" fill="white" text-anchor="middle" font-weight="bold">Tratado de Ejemplo</text><text x="150" y="210" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Español + 3 variantes</text><text x="150" y="232" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Con citas y audios</text></svg>`;
     const pages = createEmptyPages(
       "¿Qué dice la Biblia sobre el futuro?\n\nEn Salmo 37:29 leemos una hermosa promesa para la humanidad. Además, en Apocalipsis 21:4 Dios promete eliminar el dolor y la muerte.\n\nToca cualquiera de las citas en azul (como Salmo 37:29) para escribir y abrir el texto bíblico."
     );
@@ -835,10 +1088,12 @@
     titleEl.innerText = `📖 Texto bíblico: ${refKey}`;
     textareaEl.value = tract.pages[currentLang].scriptures[refKey] || "";
     popup.style.display = "block";
+    loadScriptureAudioUI(refKey);
     popup.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function closeScripturePopup() {
+    stopAndResetScriptureAudioUI();
     document.getElementById("scripture-popup").style.display = "none";
     activeScriptureKey = null;
   }
@@ -885,6 +1140,7 @@
     document.getElementById("toggle-edit-middle-btn").innerText = "✏️ Editar texto";
     renderMiddleWithBibleRefs(pageData.middle || "");
 
+    loadTopAudioUI();
     renderLanguageButtons(langKey);
   }
 
@@ -952,14 +1208,16 @@
   }
 
   function deleteCurrentTract() {
-    if (!confirm("¿Seguro que deseas eliminar este tratado y todas sus traducciones?")) return;
-    tracts = tracts.filter(t => t.id !== currentId);
+    if (!confirm("¿Seguro que deseas eliminar este tratado, sus traducciones y sus audios?")) return;
+    const idToDelete = currentId;
+    tracts = tracts.filter(t => t.id !== idToDelete);
     syncLocalStorage();
+    deleteAllAudiosForTract(idToDelete);
 
     if (db) {
       try {
         const tx = db.transaction("tracts", "readwrite");
-        tx.objectStore("tracts").delete(currentId);
+        tx.objectStore("tracts").delete(idToDelete);
         tx.oncomplete = () => {
           goHome();
           renderGrid();
@@ -975,6 +1233,7 @@
   }
 
   function goHome() {
+    stopAndResetTopAudioUI();
     closeScripturePopup();
     document.getElementById("detail-view").style.display = "none";
     document.getElementById("home-view").style.display = "block";
