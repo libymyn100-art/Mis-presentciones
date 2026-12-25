@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="manifest" href="./manifest.json">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Carpeta de Predicación</title>
@@ -13,10 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="application-name" content="Predicación">
 
-  <link id="app-icon-link" rel="icon" type="image/png">
-  <link id="apple-icon-link" rel="apple-touch-icon">
-  <link id="manifest-link" rel="manifest">
-
+  
   <style>
     :root {
       --primary: #4a6da7;
@@ -487,67 +488,14 @@
     ctx.closePath();
   }
 
-  function setupAppIcon() {
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#4a6da7';
-      drawRoundRect(ctx, 0, 0, 512, 512, 100);
-      ctx.fill();
-
-      ctx.lineWidth = 24;
-      ctx.strokeStyle = '#ffffff';
-      drawRoundRect(ctx, 196, 95, 120, 55, 16);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      drawRoundRect(ctx, 96, 140, 320, 230, 28);
-      ctx.fill();
-
-      ctx.strokeStyle = '#4a6da7';
-      ctx.lineWidth = 12;
-      ctx.beginPath();
-      ctx.moveTo(96, 235);
-      ctx.quadraticCurveTo(256, 275, 416, 235);
-      ctx.stroke();
-
-      ctx.fillStyle = '#f4b400';
-      drawRoundRect(ctx, 232, 225, 48, 42, 10);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 44px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('PREDICACIÓN', 256, 442);
-
-      const iconDataUrl = canvas.toDataURL('image/png');
-      document.getElementById('app-icon-link').href = iconDataUrl;
-      document.getElementById('apple-icon-link').href = iconDataUrl;
-      document.getElementById('preview-icon').src = iconDataUrl;
-
-      const manifest = {
-        name: "Carpeta de Predicación",
-        short_name: "Predicación",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#f4f6f9",
-        theme_color: "#4a6da7",
-        icons: [{
-          src: iconDataUrl,
-          sizes: "512x512",
-          type: "image/png"
-        }]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
-      document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
-    } catch (err) {
-      console.warn("Aviso al generar icono:", err);
+   function setupAppIcon() {
+    const preview = document.getElementById('preview-icon');
+    if (preview) {
+      preview.src = './icon-512.png';
     }
   }
   setupAppIcon();
+
 
   let db = null;
   let tracts = [];
