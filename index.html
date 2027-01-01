@@ -603,7 +603,12 @@
       '1 juan': 62, '2 juan': 63, '3 juan': 64, 'judas': 65, 'apocalipsis': 66
     };
 
+    function verseKey(ref) {
+      return state.activeLang + '::' + ref;
+    }
+
     async function fetchVerseText(ref) {
+      if (state.activeLang !== 'es') return null;
       const m = ref.match(/^(.+?)\s+(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?$/);
       if (!m) return null;
       const key = m[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
@@ -612,16 +617,19 @@
       const chap = Number(m[2]);
       const vStart = Number(m[3]);
       const vEnd = m[4] ? Number(m[4]) : vStart;
-      const base = 'https://bolls.life' + bookId + '/' + chap + '/';
+      const base = ['https:/', 'bolls.life', 'get-text', 'RV1960', bookId, chap].join('/') + '/';
       const parts = [];
       for (let v = vStart; v <= Math.min(vEnd, vStart + 8); v++) {
         const res = await fetch(base + v + '/');
         if (!res.ok) break;
         const data = await res.json();
-        if (data && data.text) parts.push(String(data.text).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
+        if (data && data.text) {
+          parts.push(String(data.text).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
+        }
       }
       return parts.length ? parts.join(' ') : null;
     }
+
     function renderLanguages() {
       langBar.innerHTML = '';
       state.languages.forEach((lang) => {
@@ -812,25 +820,36 @@
       }
     }
 
-    async function handleBoxClick(e, boxEl, targetEditor) {
+        async function handleBoxClick(e, boxEl, targetEditor) {
       const link = e.target.closest('.scripture-link');
       if (link) {
         const ref = link.dataset.ref;
-        if (currentOpenVerse === ref && verseReaderBox.classList.contains('visible')) {
+        const vKey = verseKey(ref);
+        const langObj = state.languages.find((l) => l.id === state.activeLang);
+        const langName = langObj ? langObj.name : state.activeLang;
+
+        if (currentOpenVerse === vKey && verseReaderBox.classList.contains('visible')) {
           verseReaderBox.classList.remove('visible');
           currentOpenVerse = null;
           return;
         }
-        currentOpenVerse = ref;
-        verseRefTitle.textContent = ref;
+        currentOpenVerse = vKey;
+        verseRefTitle.textContent = ref + ' · ' + langName;
         verseReaderBox.classList.add('visible');
 
         if (!state.tnmVerses) state.tnmVerses = {};
-        verseTnmText.textContent = state.tnmVerses[ref]
-          || 'Sin texto TNM guardado para ' + ref + '. Pulsa "Editar texto TNM" para pegarlo.';
+        const savedTnm = state.tnmVerses[vKey] || (state.activeLang === 'es' ? state.tnmVerses[ref] : '');
+        verseTnmText.textContent = savedTnm
+          || 'Sin texto TNM en ' + langName + ' para ' + ref + '. Pulsa "Editar texto TNM" para pegarlo.';
 
-        if (state.verses[ref]) {
-          verseBodyText.textContent = state.verses[ref];
+        const savedMain = state.verses[vKey] || (state.activeLang === 'es' ? state.verses[ref] : '');
+        if (savedMain) {
+          verseBodyText.textContent = savedMain;
+          return;
+        }
+
+        if (state.activeLang !== 'es') {
+          verseBodyText.textContent = 'No hay descarga automática en ' + langName + '. Pulsa "Editar texto RV1960" para guardar el texto en ' + langName + '.';
           return;
         }
 
@@ -838,15 +857,15 @@
         try {
           const text = await fetchVerseText(ref);
           if (text) {
-            state.verses[ref] = text;
+            state.verses[vKey] = text;
             saveState();
-            if (currentOpenVerse === ref) verseBodyText.textContent = text;
-          } else if (currentOpenVerse === ref) {
+            if (currentOpenVerse === vKey) verseBodyText.textContent = text;
+          } else if (currentOpenVerse === vKey) {
             verseBodyText.textContent = 'No se encontró ' + ref + '. Pulsa "Editar texto RV1960" para escribirlo.';
           }
         } catch {
-          if (currentOpenVerse === ref) {
-            verseBodyText.textContent = 'Sin conexión para buscar ' + ref + '. Pulsa "Editar texto RV1960" para agregarlo.';
+          if (currentOpenVerse === vKey) {
+            verseBodyText.textContent = 'No se pudo conectar para buscar ' + ref + '. Pulsa "Editar texto RV1960" para agregarlo.';
           }
         }
         return;
@@ -873,24 +892,24 @@
     });
     editVerseContentBtn.addEventListener('click', () => {
       if (!currentOpenVerse) return;
-      openModal('RV1960: ' + currentOpenVerse, state.verses[currentOpenVerse] || '', true, (txt) => {
+      openModal('Texto: ' + verseRefTitle.textContent, state.verses[currentOpenVerse] || '', true, (txt) => {
         state.verses[currentOpenVerse] = txt.trim();
-        verseBodyText.textContent = state.verses[currentOpenVerse] || 'Vacío (toca la cita para descargar de nuevo).';
+        verseBodyText.textContent = state.verses[currentOpenVerse] || 'Vacío.';
         saveState();
-        showToast('Texto RV1960 guardado');
+        showToast('Texto guardado en este idioma');
       });
     });
     editVerseTnmBtn.addEventListener('click', () => {
       if (!currentOpenVerse) return;
       if (!state.tnmVerses) state.tnmVerses = {};
-      openModal('TNM: ' + currentOpenVerse, state.tnmVerses[currentOpenVerse] || '', true, (txt) => {
+      openModal('TNM: ' + verseRefTitle.textContent, state.tnmVerses[currentOpenVerse] || '', true, (txt) => {
         state.tnmVerses[currentOpenVerse] = txt.trim();
-        verseTnmText.textContent = state.tnmVerses[currentOpenVerse]
-          || 'Sin texto TNM guardado para ' + currentOpenVerse + '.';
+        verseTnmText.textContent = state.tnmVerses[currentOpenVerse] || 'Sin texto TNM guardado.';
         saveState();
-        showToast('Texto TNM guardado');
+        showToast('Texto TNM guardado en este idioma');
       });
     });
+
     categoryTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
       categoryMenu.classList.toggle('open');
