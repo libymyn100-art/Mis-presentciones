@@ -8,8 +8,8 @@
   "theme_color": "#F59E0B",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
+      "src": "./icono.svg",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
