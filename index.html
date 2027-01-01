@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Carpeta de Predicación</title>
+    <meta name="theme-color" content="#F59E0B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Predicación" />
+  <link id="appIcon" rel="icon" type="image/png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" />
+  <link id="appManifest" rel="manifest" />
+  
   <style>
     :root {
       --font-scale: 16px;
@@ -703,6 +711,61 @@
     }
 
     renderAll();
+        (function setupInstallIcon() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#fef9f2';
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.roundRect(64, 118, 175, 72, 24);
+      ctx.roundRect(64, 146, 384, 256, 34);
+      ctx.fill();
+
+      ctx.fillStyle = '#FBBF24';
+      ctx.beginPath();
+      ctx.roundRect(64, 186, 384, 216, 34);
+      ctx.fill();
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.roundRect(128, 224, 256, 136, 22);
+      ctx.fill();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(176, 272);
+      ctx.lineTo(336, 272);
+      ctx.moveTo(176, 318);
+      ctx.lineTo(276, 318);
+      ctx.stroke();
+
+      const iconUrl = canvas.toDataURL('image/png');
+      document.getElementById('appIcon').href = iconUrl;
+      document.getElementById('appleTouchIcon').href = iconUrl;
+
+      const manifest = {
+        name: 'Carpeta de Predicación',
+        short_name: 'Predicación',
+        start_url: location.href.split('#')[0],
+        display: 'standalone',
+        background_color: '#fef9f2',
+        theme_color: '#F59E0B',
+        icons: [
+          { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      document.getElementById('appManifest').href = URL.createObjectURL(blob);
+    })();
+
   </script>
 </body>
 </html>
