@@ -827,7 +827,10 @@
       }
     }
 
-        async function handleBoxClick(e, boxEl, targetEditor) {
+          function verseKey(ref) {
+      return state.activeLang + '::' + ref;
+    }
+  async function handleBoxClick(e, boxEl, targetEditor) {
       const link = e.target.closest('.scripture-link');
       if (link) {
         const ref = link.dataset.ref;
