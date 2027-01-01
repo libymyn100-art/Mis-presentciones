@@ -672,16 +672,109 @@
         alert('No se pudo acceder al micrófono. Verifica los permisos del navegador.');
       }
     });
+    const VIDEO_DB_NAME = 'carpeta_predicacion_videos';
+    const VIDEO_STORE = 'videos';
+
+    function openVideoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(VIDEO_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(VIDEO_STORE)) {
+            db.createObjectStore(VIDEO_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveVideoBlob(id, file) {
+      const db = await openVideoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VIDEO_STORE, 'readwrite');
+        tx.objectStore(VIDEO_STORE).put({ id, blob: file });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadVideoBlob(id) {
+      const db = await openVideoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VIDEO_STORE, 'readonly');
+        const req = tx.objectStore(VIDEO_STORE).get(id);
+        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteVideoBlob(id) {
+      const db = await openVideoDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(VIDEO_STORE, 'readwrite');
+        tx.objectStore(VIDEO_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    function renderMedia() {
+      const entry = getCurrentEntry();
+      mediaList.innerHTML = '';
+      entry.media.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'media-item';
+        const icon = item.type === 'audio' ? '🎵 ' : '🎬 ';
+        const player = item.type === 'audio'
+          ? `<audio controls preload="metadata" src="${item.url || ''}"></audio>`
+          : `<video controls playsinline preload="metadata"></video>`;
+        div.innerHTML = `<div class="media-item-top"><span>${icon}${escapeHtml(item.name)}</span><button type="button" class="delete-media-btn">Quitar</button></div>${player}`;
+
+        if (item.type === 'video') {
+          const videoEl = div.querySelector('video');
+          if (item.videoId) {
+            loadVideoBlob(item.videoId).then((blob) => {
+              if (blob) {
+                videoEl.src = URL.createObjectURL(blob);
+              } else {
+                videoEl.insertAdjacentHTML('afterend', '<small style="color:#b91c1c;">Vuelve a agregar este video para guardarlo.</small>');
+              }
+            });
+          } else if (item.url) {
+            videoEl.src = item.url;
+          }
+        }
+
+        div.querySelector('.delete-media-btn').onclick = async () => {
+          if (item.videoId) await deleteVideoBlob(item.videoId);
+          entry.media.splice(index, 1);
+          saveState();
+          renderMedia();
+          showToast('Archivo eliminado');
+        };
+        mediaList.appendChild(div);
+      });
+    }
+
     const videoFileInput = document.getElementById('videoFileInput');
     document.getElementById('addVideoBtn').addEventListener('click', () => videoFileInput.click());
-    videoFileInput.addEventListener('change', (e) => {
+    videoFileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      getCurrentEntry().media.push({ type: 'video', name: file.name, url: URL.createObjectURL(file) });
-      renderMedia();
-      showToast('Video agregado');
+      try {
+        const videoId = `vid_${Date.now()}`;
+        await saveVideoBlob(videoId, file);
+        getCurrentEntry().media.push({ type: 'video', name: file.name, videoId });
+        saveState();
+        renderMedia();
+        showToast('Video guardado');
+      } catch {
+        showToast('No se pudo guardar el video (muy pesado o sin espacio)');
+      }
       e.target.value = '';
     });
+
 
     let modalCallback = null;
     const modalBackdrop = document.getElementById('modalBackdrop');
