@@ -503,9 +503,18 @@
       </div>
     </div>
   </div>
-  <script>
-    const STORAGE_KEY = 'carpeta_predicacion_v1';
-    const PILL_COLORS = ['#ff85c0', '#6ee7b7', '#7dd3fc', '#d8b4fe', '#fdba74', '#fde047'];
+    <script>
+    const STORAGE_KEY = 'carpeta_predicacion_v2';
+    const PILL_COLORS = ['#7dd3fc', '#6ee7b7', '#fdba74', '#d8b4fe', '#ff85c0', '#fde047'];
+    const VIDEO_DB_NAME = 'carpeta_predicacion_videos';
+    const VIDEO_STORE = 'videos';
+
+    const DEFAULT_LANGUAGES = [
+      { id: 'es', name: 'Español', color: '#7dd3fc' },
+      { id: 'cak_c', name: 'Kaqchikel Central', color: '#6ee7b7' },
+      { id: 'cak_o', name: 'Kaqchikel Occidental', color: '#fdba74' },
+      { id: 'quc', name: 'Quiché', color: '#d8b4fe' }
+    ];
 
     const defaultState = {
       activeLang: 'es',
@@ -513,17 +522,17 @@
       fontSize: 16,
       textColor: '#1e293b',
       isBold: false,
-      languages: [
-        { id: 'es', name: 'Español', color: '#7dd3fc' },
-        { id: 'en', name: 'Inglés', color: '#6ee7b7' }
-      ],
+      languages: DEFAULT_LANGUAGES,
       categories: ['Tratados', 'Revisitas', 'Cursos bíblicos', 'Informal'],
       entries: {
         'es::Tratados': {
           presentation: 'Hola, hoy estamos compartiendo un mensaje breve de esperanza. Mire lo que dice Salmo 83:18 y Apocalipsis 21:4.',
           comments: 'Si hay interés, dejar pregunta para volver usando Juan 17:3.',
           media: []
-        }
+        },
+        'cak_c::Tratados': { presentation: '', comments: '', media: [] },
+        'cak_o::Tratados': { presentation: '', comments: '', media: [] },
+        'quc::Tratados': { presentation: '', comments: '', media: [] }
       },
       verses: {
         'Salmo 83:18': 'Que la gente sepa que tú, cuyo nombre es Jehová, solo tú eres el Altísimo sobre toda la tierra.',
@@ -533,263 +542,22 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('carpeta_predicacion_v1');
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
         const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          languages: Array.isArray(parsed.languages) && parsed.languages.length ? parsed.languages : defaultState.languages,
+        const langs = Array.isArray(parsed.languages) ? parsed.languages.slice() : [];
+        DEFAULT_LANGUAGES.forEach((reqLang) => {
+          const exists = langs.some((l) => l.id === reqLang.id || l.name.toLowerCase() === reqLang.name.toLowerCase());
+          if (!exists) langs.push(reqLang);
+        });
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed, {
+          languages: langs,
           categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : defaultState.categories,
           entries: parsed.entries || {},
-          verses: parsed.verses || {}
-        };
+          verses: parsed.verses || defaultState.verses
+        });
       } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    let state = loadState();
-    let isEditing = false;
-    let currentOpenVerse = null;
-    let mediaRecorder = null;
-    let recordedChunks = [];
-
-    const langBar = document.getElementById('langBar');
-    const categoryTrigger = document.getElementById('categoryTrigger');
-    const categoryBtnText = document.getElementById('categoryBtnText');
-    const categoryMenu = document.getElementById('categoryMenu');
-    const boldToggleBtn = document.getElementById('boldToggleBtn');
-    const activeContextBadge = document.getElementById('activeContextBadge');
-    const presentationDisplay = document.getElementById('presentationDisplay');
-    const presentationEditor = document.getElementById('presentationEditor');
-    const verseReaderBox = document.getElementById('verseReaderBox');
-    const verseReaderHeader = document.getElementById('verseReaderHeader');
-    const verseRefTitle = document.getElementById('verseRefTitle');
-    const verseBodyText = document.getElementById('verseBodyText');
-    const editVerseContentBtn = document.getElementById('editVerseContentBtn');
-    const mediaList = document.getElementById('mediaList');
-    const commentsDisplay = document.getElementById('commentsDisplay');
-    const commentsEditor = document.getElementById('commentsEditor');
-    const toast = document.getElementById('toast');
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        showToast('Memoria llena: quita algún audio pesado');
-      }
-    }
-
-    let toastTimer = null;
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-    }
-
-    function getCurrentEntry() {
-      const key = `${state.activeLang}::${state.activeCategory}`;
-      if (!state.entries[key]) {
-        state.entries[key] = { presentation: '', comments: '', media: [] };
-      }
-      return state.entries[key];
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function formatScriptures(text) {
-      if (!text) return 'Pulsa "Editar" para escribir tu presentación...';
-      const safe = escapeHtml(text);
-      const regex = /\b((?:[1-3]\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+de\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?\s+\d{1,3}:\d{1,3}(?:-\d{1,3})?)\b/g;
-      return safe.replace(regex, (match) => `<span class="scripture-link" data-ref="${match}">${match}</span>`);
-    }
-
-    function applyTypography() {
-      document.documentElement.style.setProperty('--font-scale', `${state.fontSize}px`);
-      document.documentElement.style.setProperty('--text-color', state.textColor);
-      document.documentElement.style.setProperty('--font-weight-mode', state.isBold ? '700' : '400');
-      boldToggleBtn.classList.toggle('active', state.isBold);
-    }
-    const audioFileInput = document.getElementById('audioFileInput');
-    document.getElementById('addAudioBtn').addEventListener('click', () => audioFileInput.click());
-    audioFileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        getCurrentEntry().media.push({ type: 'audio', name: file.name, url: reader.result });
-        saveState();
-        renderMedia();
-        showToast('Audio agregado');
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    });
-
-    const recAudioBtn = document.getElementById('recAudioBtn');
-    recAudioBtn.addEventListener('click', async () => {
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-        recAudioBtn.classList.remove('recording');
-        recAudioBtn.textContent = '🎙️ Grabar audio';
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (ev) => {
-          if (ev.data.size > 0) recordedChunks.push(ev.data);
-        };
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
-          const reader = new FileReader();
-          reader.onload = () => {
-            getCurrentEntry().media.push({
-              type: 'audio',
-              name: `Grabación (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`,
-              url: reader.result
-            });
-            saveState();
-            renderMedia();
-            showToast('Grabación guardada');
-          };
-          reader.readAsDataURL(blob);
-          stream.getTracks().forEach((t) => t.stop());
-        };
-        mediaRecorder.start();
-        recAudioBtn.classList.add('recording');
-        recAudioBtn.textContent = '⏹️ Detener grabación';
-      } catch {
-        alert('No se pudo acceder al micrófono. Verifica los permisos del navegador.');
-      }
-    });
-    const VIDEO_DB_NAME = 'carpeta_predicacion_videos';
-    const VIDEO_STORE = 'videos';
-
-    function openVideoDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(VIDEO_DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(VIDEO_STORE)) {
-            db.createObjectStore(VIDEO_STORE, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveVideoBlob(id, file) {
-      const db = await openVideoDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(VIDEO_STORE, 'readwrite');
-        tx.objectStore(VIDEO_STORE).put({ id, blob: file });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function loadVideoBlob(id) {
-      const db = await openVideoDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(VIDEO_STORE, 'readonly');
-        const req = tx.objectStore(VIDEO_STORE).get(id);
-        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function deleteVideoBlob(id) {
-      const db = await openVideoDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction(VIDEO_STORE, 'readwrite');
-        tx.objectStore(VIDEO_STORE).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    }
-
-    function renderMedia() {
-      const entry = getCurrentEntry();
-      mediaList.innerHTML = '';
-      entry.media.forEach((item, index) => {
-        const div = document.createElement('div');
-        div.className = 'media-item';
-        const icon = item.type === 'audio' ? '🎵 ' : '🎬 ';
-        const player = item.type === 'audio'
-          ? `<audio controls preload="metadata" src="${item.url || ''}"></audio>`
-          : `<video controls playsinline preload="metadata"></video>`;
-        div.innerHTML = `<div class="media-item-top"><span>${icon}${escapeHtml(item.name)}</span><button type="button" class="delete-media-btn">Quitar</button></div>${player}`;
-
-        if (item.type === 'video') {
-          const videoEl = div.querySelector('video');
-          if (item.videoId) {
-            loadVideoBlob(item.videoId).then((blob) => {
-              if (blob) {
-                videoEl.src = URL.createObjectURL(blob);
-              } else {
-                videoEl.insertAdjacentHTML('afterend', '<small style="color:#b91c1c;">Vuelve a agregar este video para guardarlo.</small>');
-              }
-            });
-          } else if (item.url) {
-            videoEl.src = item.url;
-          }
-        }
-  <script>
-    const STORAGE_KEY = 'carpeta_predicacion_v1';
-    const PILL_COLORS = ['#ff85c0', '#6ee7b7', '#7dd3fc', '#d8b4fe', '#fdba74', '#fde047'];
-    const VIDEO_DB_NAME = 'carpeta_predicacion_videos';
-    const VIDEO_STORE = 'videos';
-
-    const defaultState = {
-      activeLang: 'es',
-      activeCategory: 'Tratados',
-      fontSize: 16,
-      textColor: '#1e293b',
-      isBold: false,
-      languages: [
-        { id: 'es', name: 'Español', color: '#7dd3fc' },
-        { id: 'en', name: 'Inglés', color: '#6ee7b7' }
-      ],
-      categories: ['Tratados', 'Revisitas', 'Cursos bíblicos', 'Informal'],
-      entries: {
-        'es::Tratados': {
-          presentation: 'Hola, hoy estamos compartiendo un mensaje breve de esperanza. Mire lo que dice Salmo 83:18 y Apocalipsis 21:4.',
-          comments: 'Si hay interés, dejar pregunta para volver usando Juan 17:3.',
-          media: []
-        }
-      },
-      verses: {
-        'Salmo 83:18': 'Que la gente sepa que tú, cuyo nombre es Jehová, solo tú eres el Altísimo sobre toda la tierra.',
-        'Apocalipsis 21:4': 'Y les secará toda lágrima de sus ojos, y la muerte ya no existirá, ni habrá más tristeza ni llanto ni dolor.'
-      }
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          languages: Array.isArray(parsed.languages) && parsed.languages.length ? parsed.languages : defaultState.languages,
-          categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : defaultState.categories,
-          entries: parsed.entries || {},
-          verses: parsed.verses || {}
-        };
-      } catch {
-        return structuredClone(defaultState);
+        return JSON.parse(JSON.stringify(defaultState));
       }
     }
 
@@ -800,28 +568,29 @@
     let recordedChunks = [];
     let modalCallback = null;
 
-    const langBar = document.getElementById('langBar');
-    const categoryTrigger = document.getElementById('categoryTrigger');
-    const categoryBtnText = document.getElementById('categoryBtnText');
-    const categoryMenu = document.getElementById('categoryMenu');
-    const boldToggleBtn = document.getElementById('boldToggleBtn');
-    const activeContextBadge = document.getElementById('activeContextBadge');
-    const presentationDisplay = document.getElementById('presentationDisplay');
-    const presentationEditor = document.getElementById('presentationEditor');
-    const verseReaderBox = document.getElementById('verseReaderBox');
-    const verseReaderHeader = document.getElementById('verseReaderHeader');
-    const verseRefTitle = document.getElementById('verseRefTitle');
-    const verseBodyText = document.getElementById('verseBodyText');
-    const editVerseContentBtn = document.getElementById('editVerseContentBtn');
-    const mediaList = document.getElementById('mediaList');
-    const commentsDisplay = document.getElementById('commentsDisplay');
-    const commentsEditor = document.getElementById('commentsEditor');
-    const toast = document.getElementById('toast');
-    const palettePopover = document.getElementById('palettePopover');
-    const modalBackdrop = document.getElementById('modalBackdrop');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalInput = document.getElementById('modalInput');
-    const modalTextarea = document.getElementById('modalTextarea');
+    const $ = (id) => document.getElementById(id);
+    const langBar = $('langBar');
+    const categoryTrigger = $('categoryTrigger');
+    const categoryBtnText = $('categoryBtnText');
+    const categoryMenu = $('categoryMenu');
+    const boldToggleBtn = $('boldToggleBtn');
+    const activeContextBadge = $('activeContextBadge');
+    const presentationDisplay = $('presentationDisplay');
+    const presentationEditor = $('presentationEditor');
+    const verseReaderBox = $('verseReaderBox');
+    const verseReaderHeader = $('verseReaderHeader');
+    const verseRefTitle = $('verseRefTitle');
+    const verseBodyText = $('verseBodyText');
+    const editVerseContentBtn = $('editVerseContentBtn');
+    const mediaList = $('mediaList');
+    const commentsDisplay = $('commentsDisplay');
+    const commentsEditor = $('commentsEditor');
+    const toast = $('toast');
+    const palettePopover = $('palettePopover');
+    const modalBackdrop = $('modalBackdrop');
+    const modalTitle = $('modalTitle');
+    const modalInput = $('modalInput');
+    const modalTextarea = $('modalTextarea');
 
     function saveState() {
       try {
@@ -832,15 +601,15 @@
     }
 
     let toastTimer = null;
-    function showToast(message) {
-      toast.textContent = message;
+    function showToast(msg) {
+      toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
     function getCurrentEntry() {
-      const key = `${state.activeLang}::${state.activeCategory}`;
+      const key = state.activeLang + '::' + state.activeCategory;
       if (!state.entries[key]) {
         state.entries[key] = { presentation: '', comments: '', media: [] };
       }
@@ -862,16 +631,15 @@
       if (!text) return 'Pulsa "Editar" o toca aquí para escribir tu presentación...';
       const safe = escapeHtml(text);
       const regex = /\b((?:[1-3]\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+de\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?\s+\d{1,3}:\d{1,3}(?:-\d{1,3})?)\b/g;
-      return safe.replace(regex, (match) => `<span class="scripture-link" data-ref="${match}">${match}</span>`);
+      return safe.replace(regex, (m) => '<span class="scripture-link" data-ref="' + m + '">' + m + '</span>');
     }
 
     function applyTypography() {
-      document.documentElement.style.setProperty('--font-scale', `${state.fontSize}px`);
+      document.documentElement.style.setProperty('--font-scale', state.fontSize + 'px');
       document.documentElement.style.setProperty('--text-color', state.textColor);
       document.documentElement.style.setProperty('--font-weight-mode', state.isBold ? '700' : '400');
       boldToggleBtn.classList.toggle('active', state.isBold);
     }
-
     function openVideoDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(VIDEO_DB_NAME, 1);
@@ -915,12 +683,13 @@
         tx.onerror = () => resolve();
       });
     }
+
     function renderLanguages() {
       langBar.innerHTML = '';
       state.languages.forEach((lang) => {
         const pill = document.createElement('button');
         pill.type = 'button';
-        pill.className = `lang-pill${lang.id === state.activeLang ? ' active' : ''}`;
+        pill.className = 'lang-pill' + (lang.id === state.activeLang ? ' active' : '');
         pill.style.background = lang.color || '#7dd3fc';
 
         const nameSpan = document.createElement('span');
@@ -961,7 +730,7 @@
         openModal('Nuevo idioma', '', false, (name) => {
           const clean = name.trim();
           if (!clean) return;
-          const id = `lang_${Date.now()}`;
+          const id = 'lang_' + Date.now();
           const color = PILL_COLORS[state.languages.length % PILL_COLORS.length];
           state.languages.push({ id, name: clean, color });
           state.activeLang = id;
@@ -973,13 +742,12 @@
     }
 
     function renderCategories() {
-      categoryBtnText.textContent = `Categorías: ${state.activeCategory}`;
+      categoryBtnText.textContent = 'Categorías: ' + state.activeCategory;
       categoryMenu.innerHTML = '';
-
       state.categories.forEach((cat) => {
         const item = document.createElement('button');
         item.type = 'button';
-        item.className = `category-item${cat === state.activeCategory ? ' selected' : ''}`;
+        item.className = 'category-item' + (cat === state.activeCategory ? ' selected' : '');
         item.textContent = cat;
         item.onclick = (e) => {
           e.stopPropagation();
@@ -1019,42 +787,53 @@
       entry.media.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'media-item';
-        const icon = item.type === 'audio' ? '🎵 ' : '🎬 ';
-        const player = item.type === 'audio'
-          ? `<audio controls preload="metadata" src="${item.url || ''}"></audio>`
-          : `<video controls playsinline preload="metadata"></video>`;
-        div.innerHTML = `<div class="media-item-top"><span>${icon}${escapeHtml(item.name)}</span><button type="button" class="delete-media-btn">Quitar</button></div>${player}`;
 
-        if (item.type === 'video') {
-          const videoEl = div.querySelector('video');
-          if (item.videoId) {
-            loadVideoBlob(item.videoId).then((blob) => {
-              if (blob) {
-                videoEl.src = URL.createObjectURL(blob);
-              } else {
-                videoEl.insertAdjacentHTML('afterend', '<small style="color:#b91c1c;">Vuelve a agregar este video para guardarlo.</small>');
-              }
-            });
-          } else if (item.url) {
-            videoEl.src = item.url;
-          }
-        }
-
-        div.querySelector('.delete-media-btn').onclick = async () => {
+        const top = document.createElement('div');
+        top.className = 'media-item-top';
+        const label = document.createElement('span');
+        label.textContent = (item.type === 'audio' ? '🎵 ' : '🎬 ') + item.name;
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-media-btn';
+        delBtn.textContent = 'Quitar';
+        delBtn.onclick = async () => {
           if (item.videoId) await deleteVideoBlob(item.videoId);
           entry.media.splice(index, 1);
           saveState();
           renderMedia();
           showToast('Archivo eliminado');
         };
+        top.appendChild(label);
+        top.appendChild(delBtn);
+        div.appendChild(top);
+
+        if (item.type === 'audio') {
+          const audioEl = document.createElement('audio');
+          audioEl.controls = true;
+          audioEl.preload = 'metadata';
+          audioEl.src = item.url || '';
+          div.appendChild(audioEl);
+        } else {
+          const videoEl = document.createElement('video');
+          videoEl.controls = true;
+          videoEl.playsInline = true;
+          videoEl.preload = 'metadata';
+          div.appendChild(videoEl);
+          if (item.videoId) {
+            loadVideoBlob(item.videoId).then((blob) => {
+              if (blob) videoEl.src = URL.createObjectURL(blob);
+            });
+          } else if (item.url) {
+            videoEl.src = item.url;
+          }
+        }
         mediaList.appendChild(div);
       });
     }
-
     function renderContent() {
       const entry = getCurrentEntry();
       const langObj = state.languages.find((l) => l.id === state.activeLang);
-      activeContextBadge.textContent = `${langObj ? langObj.name : ''} · ${state.activeCategory}`;
+      activeContextBadge.textContent = (langObj ? langObj.name : '') + ' · ' + state.activeCategory;
       presentationDisplay.innerHTML = formatScriptures(entry.presentation);
       presentationEditor.value = entry.presentation;
       commentsDisplay.innerHTML = entry.comments
@@ -1066,7 +845,7 @@
 
     function toggleEditMode(forceState, focusTarget) {
       isEditing = typeof forceState === 'boolean' ? forceState : !isEditing;
-      document.getElementById('editBtnLabel').textContent = isEditing ? 'Listo' : 'Editar';
+      $('editBtnLabel').textContent = isEditing ? 'Listo' : 'Editar';
       if (isEditing) {
         presentationDisplay.style.display = 'none';
         presentationEditor.style.display = 'block';
@@ -1101,19 +880,20 @@
       currentOpenVerse = ref;
       verseRefTitle.textContent = ref;
       verseBodyText.textContent = state.verses[ref]
-        || `Aún no has guardado el texto de ${ref}. Pulsa "Editar texto de este versículo" para agregarlo.`;
+        || 'Aún no has guardado el texto de ' + ref + '. Pulsa "Editar texto de este versículo" para agregarlo.';
       verseReaderBox.classList.add('visible');
     }
 
     presentationDisplay.addEventListener('click', (e) => handleBoxClick(e, presentationEditor));
     commentsDisplay.addEventListener('click', (e) => handleBoxClick(e, commentsEditor));
+
     verseReaderHeader.addEventListener('click', () => {
       verseReaderBox.classList.remove('visible');
       currentOpenVerse = null;
     });
     editVerseContentBtn.addEventListener('click', () => {
       if (!currentOpenVerse) return;
-      openModal(`Texto bíblico: ${currentOpenVerse}`, state.verses[currentOpenVerse] || '', true, (txt) => {
+      openModal('Texto bíblico: ' + currentOpenVerse, state.verses[currentOpenVerse] || '', true, (txt) => {
         state.verses[currentOpenVerse] = txt.trim();
         verseBodyText.textContent = state.verses[currentOpenVerse] || 'Texto vacío.';
         saveState();
@@ -1135,13 +915,13 @@
       saveState();
     });
 
-    document.getElementById('btnEdit').addEventListener('click', () => toggleEditMode());
-    document.getElementById('btnSave').addEventListener('click', () => {
+    $('btnEdit').addEventListener('click', () => toggleEditMode());
+    $('btnSave').addEventListener('click', () => {
       if (isEditing) toggleEditMode(false);
       else saveState();
       showToast('📁 Guardado en la carpeta');
     });
-    document.getElementById('btnDelete').addEventListener('click', async () => {
+    $('btnDelete').addEventListener('click', async () => {
       if (confirm('¿Deseas vaciar el texto, comentarios y archivos de esta categoría?')) {
         const entry = getCurrentEntry();
         for (const item of entry.media) {
@@ -1158,25 +938,25 @@
         showToast('🗑️ Contenido borrado');
       }
     });
-    document.getElementById('btnCopy').addEventListener('click', () => {
+    $('btnCopy').addEventListener('click', () => {
       if (isEditing) toggleEditMode(false);
       const entry = getCurrentEntry();
-      navigator.clipboard.writeText(`${entry.presentation}\n\nNotas: ${entry.comments}`.trim())
+      navigator.clipboard.writeText((entry.presentation + '\n\nNotas: ' + entry.comments).trim())
         .then(() => showToast('📋 Texto copiado'));
     });
-    document.getElementById('btnWhatsapp').addEventListener('click', () => {
+    $('btnWhatsapp').addEventListener('click', () => {
       if (isEditing) toggleEditMode(false);
       const entry = getCurrentEntry();
-      const msg = `*Carpeta de Predicación (${state.activeCategory})*\n\n${entry.presentation}${entry.comments ? '\n\n_Notas:_ ' + entry.comments : ''}`;
-      window.open(`https://wa.me{encodeURIComponent(msg)}`, '_blank');
+      const msg = '*Carpeta de Predicación (' + state.activeCategory + ')*\n\n' + entry.presentation + (entry.comments ? '\n\n_Notas:_ ' + entry.comments : '');
+      window.open('https://wa.me' + encodeURIComponent(msg), '_blank');
     });
-    document.getElementById('btnFontSize').addEventListener('click', () => {
+    $('btnFontSize').addEventListener('click', () => {
       state.fontSize = state.fontSize >= 24 ? 15 : state.fontSize + 2;
       applyTypography();
       saveState();
-      showToast(`Tamaño de letra: ${state.fontSize}px`);
+      showToast('Tamaño de letra: ' + state.fontSize + 'px');
     });
-    document.getElementById('btnPalette').addEventListener('click', (e) => {
+    $('btnPalette').addEventListener('click', (e) => {
       e.stopPropagation();
       palettePopover.classList.toggle('open');
     });
@@ -1190,8 +970,8 @@
       });
     });
 
-    const audioFileInput = document.getElementById('audioFileInput');
-    document.getElementById('addAudioBtn').addEventListener('click', () => audioFileInput.click());
+    const audioFileInput = $('audioFileInput');
+    $('addAudioBtn').addEventListener('click', () => audioFileInput.click());
     audioFileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1206,7 +986,7 @@
       e.target.value = '';
     });
 
-    const recAudioBtn = document.getElementById('recAudioBtn');
+    const recAudioBtn = $('recAudioBtn');
     recAudioBtn.addEventListener('click', async () => {
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         mediaRecorder.stop();
@@ -1225,11 +1005,8 @@
           const blob = new Blob(recordedChunks, { type: 'audio/webm' });
           const reader = new FileReader();
           reader.onload = () => {
-            getCurrentEntry().media.push({
-              type: 'audio',
-              name: `Grabación (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`,
-              url: reader.result
-            });
+            const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            getCurrentEntry().media.push({ type: 'audio', name: 'Grabación (' + hora + ')', url: reader.result });
             saveState();
             renderMedia();
             showToast('Grabación guardada');
@@ -1245,13 +1022,13 @@
       }
     });
 
-    const videoFileInput = document.getElementById('videoFileInput');
-    document.getElementById('addVideoBtn').addEventListener('click', () => videoFileInput.click());
+    const videoFileInput = $('videoFileInput');
+    $('addVideoBtn').addEventListener('click', () => videoFileInput.click());
     videoFileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       try {
-        const videoId = `vid_${Date.now()}`;
+        const videoId = 'vid_' + Date.now();
         await saveVideoBlob(videoId, file);
         getCurrentEntry().media.push({ type: 'video', name: file.name, videoId });
         saveState();
@@ -1273,8 +1050,8 @@
       setTimeout(() => (useTextarea ? modalTextarea : modalInput).focus(), 50);
     }
 
-    document.getElementById('modalCancel').addEventListener('click', () => modalBackdrop.classList.remove('open'));
-    document.getElementById('modalConfirm').addEventListener('click', () => {
+    $('modalCancel').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+    $('modalConfirm').addEventListener('click', () => {
       const val = modalTextarea.style.display === 'block' ? modalTextarea.value : modalInput.value;
       modalBackdrop.classList.remove('open');
       if (modalCallback) modalCallback(val);
