@@ -4,17 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Carpeta de Predicación</title>
-    <meta name="theme-color" content="#F59E0B" />
+  <meta name="theme-color" content="#F59E0B" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Predicación" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="manifest" href="./manifest.json" />
-
-
-
-  
   <style>
     :root {
       --font-scale: 16px;
@@ -23,12 +19,6 @@
       --bg-card: rgba(255, 255, 255, 0.90);
       --celeste: #0284c7;
       --celeste-hover: #0369a1;
-      --pastel-pink: #ff85c0;
-      --pastel-mint: #6ee7b7;
-      --pastel-blue: #7dd3fc;
-      --pastel-lavender: #d8b4fe;
-      --pastel-peach: #fdba74;
-      --pastel-yellow: #fde047;
     }
 
     * {
@@ -41,12 +31,6 @@
     body {
       min-height: 100vh;
       background-color: #f4f1ea;
-      background-image:
-        linear-gradient(to bottom, rgba(252, 249, 242, 0.86), rgba(248, 244, 235, 0.90)),
-        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 800 900'%3E%3Crect width='800' height='900' fill='%23efe7d6'/%3E%3Cpath d='M0 620 L800 620 L800 900 L0 900 Z' fill='%23dfd3bc'/%3E%3Cpath d='M0 200 L220 260 L220 680 L0 740 Z' fill='%23e5d7be' stroke='%23cbbba0' stroke-width='3'/%3E%3Cpath d='M800 200 L580 260 L580 680 L800 740 Z' fill='%23e5d7be' stroke='%23cbbba0' stroke-width='3'/%3E%3Crect x='60' y='360' width='90' height='220' rx='6' fill='%23c4a47c'/%3E%3Crect x='650' y='360' width='90' height='220' rx='6' fill='%23c4a47c'/%3E%3Ccircle cx='350' cy='430' r='34' fill='%23d4b499'/%3E%3Cpath d='M300 640 C300 500 400 500 400 640 Z' fill='%2393b5c6'/%3E%3Ccircle cx='455' cy='445' r='31' fill='%23d4b499'/%3E%3Cpath d='M410 640 C410 515 500 515 500 640 Z' fill='%23c9ada7'/%3E%3C/svg%3E");
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
       display: flex;
       justify-content: center;
       color: #1e293b;
@@ -61,7 +45,6 @@
       padding: 14px 14px 96px 14px;
       position: relative;
     }
-
     .app-header {
       display: flex;
       align-items: center;
@@ -74,7 +57,7 @@
       width: 38px;
       height: 38px;
       flex-shrink: 0;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14));
+      border-radius: 10px;
     }
 
     .app-title {
@@ -93,9 +76,7 @@
       margin-bottom: 10px;
       scrollbar-width: none;
     }
-    .lang-bar::-webkit-scrollbar {
-      display: none;
-    }
+    .lang-bar::-webkit-scrollbar { display: none; }
 
     .lang-pill {
       border: none;
@@ -109,7 +90,6 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
       box-shadow: 0 2px 6px rgba(0,0,0,0.07);
     }
 
@@ -140,9 +120,6 @@
       color: #334155;
       cursor: pointer;
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .controls-row {
       display: flex;
@@ -153,9 +130,7 @@
       z-index: 30;
     }
 
-    .category-dropdown-wrapper {
-      position: relative;
-    }
+    .category-dropdown-wrapper { position: relative; }
 
     .category-trigger {
       background: linear-gradient(135deg, #fed7aa, #fdba74);
@@ -185,11 +160,7 @@
       border: 1px solid #e2e8f0;
       z-index: 50;
     }
-
-    .category-menu.open {
-      display: block;
-      animation: fadeIn 0.15s ease;
-    }
+    .category-menu.open { display: block; }
 
     .category-item {
       width: 100%;
@@ -202,23 +173,9 @@
       font-weight: 600;
       color: #1e293b;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
-
-    .category-item:hover, .category-item.selected {
-      background: #fff7ed;
-      color: #c2410c;
-    }
-
-    .category-add-item {
-      border-top: 1px solid #f1f5f9;
-      margin-top: 4px;
-      padding-top: 9px;
-      color: #0284c7;
-      font-weight: 700;
-    }
+    .category-item:hover, .category-item.selected { background: #fff7ed; color: #c2410c; }
+    .category-add-item { border-top: 1px solid #f1f5f9; margin-top: 4px; color: #0284c7; font-weight: 700; }
 
     .bold-toggle-btn {
       background: #e0f2fe;
@@ -232,19 +189,10 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.15);
-      transition: all 0.15s ease;
     }
-
-    .bold-toggle-btn.active {
-      background: #38bdf8;
-      color: #ffffff;
-      border-color: #0284c7;
-    }
-
+    .bold-toggle-btn.active { background: #38bdf8; color: #ffffff; border-color: #0284c7; }
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(8px);
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 12px;
@@ -252,27 +200,9 @@
       border: 1px solid rgba(255, 255, 255, 0.95);
     }
 
-    .card-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .card-title {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .badge-lang-cat {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: #475569;
-    }
+    .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .card-title { font-size: 1rem; font-weight: 800; color: #0f172a; }
+    .badge-lang-cat { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #475569; }
 
     .rich-text-display {
       min-height: 118px;
@@ -286,9 +216,9 @@
       word-break: break-word;
     }
 
-    .editor-textarea {
+    .editor-textarea, .comments-textarea {
       width: 100%;
-      min-height: 118px;
+      min-height: 110px;
       border: 1.5px solid #38bdf8;
       border-radius: 12px;
       padding: 10px;
@@ -318,41 +248,33 @@
       border-radius: 14px;
       padding: 12px 14px;
     }
-
     .verse-reader-box.visible { display: block; }
-
-    .verse-reader-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-
+    .verse-reader-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; cursor: pointer; }
     .verse-ref-title { font-weight: 800; font-size: 0.92rem; color: #0369a1; }
     .verse-hide-hint { font-size: 0.74rem; font-weight: 600; color: #64748b; }
+    .verse-label { font-size: 0.74rem; font-weight: 800; color: #0369a1; margin-top: 4px; }
+    .verse-label-tnm { color: #6b21a8; margin-bottom: 4px; }
     .verse-body-text { font-size: calc(var(--font-scale) * 0.96); color: #1e293b; line-height: 1.5; font-weight: 500; }
-    .verse-edit-btn { margin-top: 8px; background: transparent; border: none; color: #0284c7; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
-
+    .verse-edit-btn { margin-top: 6px; background: transparent; border: none; color: #0284c7; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .verse-tnm-section { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #93c5fd; }
     .media-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .media-pill-btn { border: none; border-radius: 999px; padding: 8px 13px; font-size: 0.8rem; font-weight: 700; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .btn-add-audio { background: #a7f3d0; }
     .btn-rec-audio { background: #fecdd3; }
-    .btn-rec-audio.recording { background: #ef4444; color: #ffffff; animation: pulse 1s infinite; }
+    .btn-rec-audio.recording { background: #ef4444; color: #ffffff; }
     .btn-add-video { background: #ddd6fe; }
     .media-attachments-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .media-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
     .media-item-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #334155; }
-    .media-item audio, .media-item video { width: 100%; border-radius: 8px; max-height: 150px; }
+    .media-item audio, .media-item video { width: 100%; border-radius: 8px; max-height: 160px; }
     .delete-media-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
 
     .comments-display { min-height: 76px; max-height: 130px; overflow-y: auto; font-size: calc(var(--font-scale) * 0.95); color: var(--text-color); font-weight: var(--font-weight-mode); line-height: 1.5; white-space: pre-wrap; }
-    .comments-textarea { width: 100%; min-height: 76px; border: 1.5px solid #38bdf8; border-radius: 12px; padding: 9px; font-size: calc(var(--font-scale) * 0.95); color: var(--text-color); font-weight: var(--font-weight-mode); resize: vertical; outline: none; }
 
-    .bottom-toolbar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 20px); max-width: 468px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border-radius: 22px; padding: 8px 6px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; box-shadow: 0 8px 25px rgba(15, 23, 42, 0.16); border: 1px solid #e2e8f0; z-index: 40; }
-    .tool-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; padding: 4px 2px; border-radius: 12px; }
+    .bottom-toolbar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 20px); max-width: 468px; background: rgba(255, 255, 255, 0.95); border-radius: 22px; padding: 8px 6px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; box-shadow: 0 8px 25px rgba(15, 23, 42, 0.16); border: 1px solid #e2e8f0; z-index: 40; }
+    .tool-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 4px 2px; }
     .tool-icon-box { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08); font-size: 1rem; font-weight: 800; }
-    .tool-label { font-size: 0.65rem; font-weight: 700; color: #1e293b; text-align: center; line-height: 1.1; }
+    .tool-label { font-size: 0.65rem; font-weight: 700; color: #1e293b; text-align: center; }
     .bg-save { background: #fed7aa; }
     .bg-delete { background: #fecaca; }
     .bg-edit { background: #fef08a; }
@@ -368,7 +290,7 @@
 
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: #ffffff; border-radius: 20px; padding: 18px; width: 100%; max-width: 380px; box-shadow: 0 16px 36px rgba(0,0,0,0.22); }
+    .modal-box { background: #ffffff; border-radius: 20px; padding: 18px; width: 100%; max-width: 380px; }
     .modal-box h3 { font-size: 1.05rem; margin-bottom: 10px; color: #0f172a; }
     .modal-input, .modal-textarea { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; font-size: 0.92rem; margin-bottom: 12px; outline: none; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -377,8 +299,6 @@
 
     .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #ffffff; padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
     .toast.show { opacity: 1; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
   </style>
 </head>
 <body>
@@ -386,12 +306,7 @@
 
   <div class="app-shell">
     <header class="app-header">
-      <svg class="header-folder-icon" viewBox="0 0 48 48" fill="none" xmlns="http://w3.org">
-        <path d="M4 12C4 9.79086 5.79086 8 8 8H18.3431C19.404 8 20.4214 8.42143 21.1716 9.17157L23.4142 11.4142C23.7893 11.7893 24.298 12 24.8284 12H40C42.2091 12 44 13.7909 44 16V36C44 38.2091 42.2091 40 40 40H8C5.79086 40 4 38.2091 4 36V12Z" fill="#F59E0B"/>
-        <path d="M4 17C4 14.7909 5.79086 13 8 13H40C42.2091 13 44 14.7909 44 17V36C44 38.2091 42.2091 40 40 40H8C5.79086 40 4 38.2091 4 36V17Z" fill="#FBBF24"/>
-        <rect x="11" y="19" width="26" height="15" rx="3" fill="#38BDF8"/>
-        <path d="M16 24H32M16 29H26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
+      <img class="header-folder-icon" src="./icon.png" alt="Carpeta" />
       <h1 class="app-title">Carpeta de Predicación</h1>
     </header>
 
@@ -406,7 +321,7 @@
         <div class="category-menu" id="categoryMenu"></div>
       </div>
 
-      <button type="button" class="bold-toggle-btn" id="boldToggleBtn" title="Activar o desactivar letra negrita">
+      <button type="button" class="bold-toggle-btn" id="boldToggleBtn">
         <strong>N</strong> <span>Negrita</span>
       </button>
     </div>
@@ -418,15 +333,23 @@
       </div>
 
       <div class="rich-text-display" id="presentationDisplay"></div>
-      <textarea class="editor-textarea" id="presentationEditor" style="display:none;" placeholder="Escribe aquí tu presentación. Ejemplo: Hola, leamos Salmo 83:18 o Apocalipsis 21:4..."></textarea>
+      <textarea class="editor-textarea" id="presentationEditor" style="display:none;" placeholder="Ejemplo: Hola, leamos Salmo 83:18 o Apocalipsis 21:4..."></textarea>
 
       <div class="verse-reader-box" id="verseReaderBox">
         <div class="verse-reader-header" id="verseReaderHeader">
           <span class="verse-ref-title" id="verseRefTitle">Salmo 83:18</span>
-          <span class="verse-hide-hint">▲ Tocar cita para ocultar</span>
+          <span class="verse-hide-hint">▲ Tocar para ocultar</span>
         </div>
+
+        <div class="verse-label">Reina-Valera 1960 (automática)</div>
         <div class="verse-body-text" id="verseBodyText"></div>
-        <button type="button" class="verse-edit-btn" id="editVerseContentBtn">Editar texto de este versículo</button>
+        <button type="button" class="verse-edit-btn" id="editVerseContentBtn">Editar texto RV1960</button>
+
+        <div class="verse-tnm-section">
+          <div class="verse-label verse-label-tnm">Traducción del Nuevo Mundo (TNM)</div>
+          <div class="verse-body-text" id="verseTnmText" style="color:#334155;"></div>
+          <button type="button" class="verse-edit-btn" id="editVerseTnmBtn" style="color:#7e22ce;">Editar texto TNM</button>
+        </div>
       </div>
     </section>
 
@@ -446,38 +369,17 @@
         <h2 class="card-title">✏️ Comentarios / Notas</h2>
       </div>
       <div class="comments-display" id="commentsDisplay"></div>
-      <textarea class="comments-textarea" id="commentsEditor" style="display:none;" placeholder="Anota preguntas pendientes o textos como Juan 17:3..."></textarea>
+      <textarea class="comments-textarea" id="commentsEditor" style="display:none;" placeholder="Anota preguntas pendientes o citas como Juan 17:3..."></textarea>
     </section>
 
     <footer class="bottom-toolbar">
-      <button type="button" class="tool-btn" id="btnSave" title="Guardar">
-        <div class="tool-icon-box bg-save">💾</div>
-        <span class="tool-label">Guardar</span>
-      </button>
-      <button type="button" class="tool-btn" id="btnDelete" title="Borrar contenido actual">
-        <div class="tool-icon-box bg-delete">🗑️</div>
-        <span class="tool-label">Borrar</span>
-      </button>
-      <button type="button" class="tool-btn" id="btnEdit" title="Editar">
-        <div class="tool-icon-box bg-edit">✏️</div>
-        <span class="tool-label" id="editBtnLabel">Editar</span>
-      </button>
-      <button type="button" class="tool-btn" id="btnCopy" title="Copiar">
-        <div class="tool-icon-box bg-copy">📋</div>
-        <span class="tool-label">Copiar</span>
-      </button>
-      <button type="button" class="tool-btn" id="btnWhatsapp" title="WhatsApp">
-        <div class="tool-icon-box bg-whatsapp">💬</div>
-        <span class="tool-label">WhatsApp</span>
-      </button>
-      <button type="button" class="tool-btn" id="btnFontSize" title="Tamaño">
-        <div class="tool-icon-box bg-size">Aa</div>
-        <span class="tool-label">Tamaño</span>
-      </button>
-      <button type="button" class="tool-btn" id="btnPalette" title="Color">
-        <div class="tool-icon-box bg-palette">🎨</div>
-        <span class="tool-label">Color</span>
-      </button>
+      <button type="button" class="tool-btn" id="btnSave"><div class="tool-icon-box bg-save">💾</div><span class="tool-label">Guardar</span></button>
+      <button type="button" class="tool-btn" id="btnDelete"><div class="tool-icon-box bg-delete">🗑️</div><span class="tool-label">Borrar</span></button>
+      <button type="button" class="tool-btn" id="btnEdit"><div class="tool-icon-box bg-edit">✏️</div><span class="tool-label" id="editBtnLabel">Editar</span></button>
+      <button type="button" class="tool-btn" id="btnCopy"><div class="tool-icon-box bg-copy">📋</div><span class="tool-label">Copiar</span></button>
+      <button type="button" class="tool-btn" id="btnWhatsapp"><div class="tool-icon-box bg-whatsapp">💬</div><span class="tool-label">WhatsApp</span></button>
+      <button type="button" class="tool-btn" id="btnFontSize"><div class="tool-icon-box bg-size">Aa</div><span class="tool-label">Tamaño</span></button>
+      <button type="button" class="tool-btn" id="btnPalette"><div class="tool-icon-box bg-palette">🎨</div><span class="tool-label">Color</span></button>
     </footer>
   </div>
 
@@ -503,7 +405,7 @@
       </div>
     </div>
   </div>
-    <script>
+  <script>
     const STORAGE_KEY = 'carpeta_predicacion_v2';
     const PILL_COLORS = ['#7dd3fc', '#6ee7b7', '#fdba74', '#d8b4fe', '#ff85c0', '#fde047'];
     const VIDEO_DB_NAME = 'carpeta_predicacion_videos';
@@ -534,7 +436,8 @@
         'cak_o::Tratados': { presentation: '', comments: '', media: [] },
         'quc::Tratados': { presentation: '', comments: '', media: [] }
       },
-      verses: {
+      verses: {},
+      tnmVerses: {
         'Salmo 83:18': 'Que la gente sepa que tú, cuyo nombre es Jehová, solo tú eres el Altísimo sobre toda la tierra.',
         'Apocalipsis 21:4': 'Y les secará toda lágrima de sus ojos, y la muerte ya no existirá, ni habrá más tristeza ni llanto ni dolor.'
       }
@@ -554,7 +457,8 @@
           languages: langs,
           categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : defaultState.categories,
           entries: parsed.entries || {},
-          verses: parsed.verses || defaultState.verses
+          verses: parsed.verses || {},
+          tnmVerses: parsed.tnmVerses || defaultState.tnmVerses
         });
       } catch {
         return JSON.parse(JSON.stringify(defaultState));
@@ -567,6 +471,8 @@
     let mediaRecorder = null;
     let recordedChunks = [];
     let modalCallback = null;
+    let lastTapBox = null;
+    let lastTapTime = 0;
 
     const $ = (id) => document.getElementById(id);
     const langBar = $('langBar');
@@ -582,6 +488,8 @@
     const verseRefTitle = $('verseRefTitle');
     const verseBodyText = $('verseBodyText');
     const editVerseContentBtn = $('editVerseContentBtn');
+    const verseTnmText = $('verseTnmText');
+    const editVerseTnmBtn = $('editVerseTnmBtn');
     const mediaList = $('mediaList');
     const commentsDisplay = $('commentsDisplay');
     const commentsEditor = $('commentsEditor');
@@ -591,7 +499,7 @@
     const modalTitle = $('modalTitle');
     const modalInput = $('modalInput');
     const modalTextarea = $('modalTextarea');
-
+    let selectedEditor = presentationEditor;
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -610,25 +518,17 @@
 
     function getCurrentEntry() {
       const key = state.activeLang + '::' + state.activeCategory;
-      if (!state.entries[key]) {
-        state.entries[key] = { presentation: '', comments: '', media: [] };
-      }
-      if (!Array.isArray(state.entries[key].media)) {
-        state.entries[key].media = [];
-      }
+      if (!state.entries[key]) state.entries[key] = { presentation: '', comments: '', media: [] };
+      if (!Array.isArray(state.entries[key].media)) state.entries[key].media = [];
       return state.entries[key];
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function formatScriptures(text) {
-      if (!text) return 'Pulsa "Editar" o toca aquí para escribir tu presentación...';
+      if (!text) return 'Doble toque aquí para seleccionar y luego toca el lápiz...';
       const safe = escapeHtml(text);
       const regex = /\b((?:[1-3]\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+de\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?\s+\d{1,3}:\d{1,3}(?:-\d{1,3})?)\b/g;
       return safe.replace(regex, (m) => '<span class="scripture-link" data-ref="' + m + '">' + m + '</span>');
@@ -640,14 +540,13 @@
       document.documentElement.style.setProperty('--font-weight-mode', state.isBold ? '700' : '400');
       boldToggleBtn.classList.toggle('active', state.isBold);
     }
+
     function openVideoDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(VIDEO_DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(VIDEO_STORE)) {
-            db.createObjectStore(VIDEO_STORE, { keyPath: 'id' });
-          }
+          if (!db.objectStoreNames.contains(VIDEO_STORE)) db.createObjectStore(VIDEO_STORE, { keyPath: 'id' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -684,6 +583,45 @@
       });
     }
 
+    const BIBLE_BOOKS = {
+      'genesis': 1, 'exodo': 2, 'levitico': 3, 'numeros': 4, 'deuteronomio': 5,
+      'josue': 6, 'jueces': 7, 'rut': 8, '1 samuel': 9, '2 samuel': 10,
+      '1 reyes': 11, '2 reyes': 12, '1 cronicas': 13, '2 cronicas': 14,
+      'esdras': 15, 'nehemias': 16, 'ester': 17, 'job': 18,
+      'salmo': 19, 'salmos': 19, 'proverbios': 20, 'eclesiastes': 21,
+      'cantar de los cantares': 22, 'cantares': 22, 'isaias': 23,
+      'jeremias': 24, 'lamentaciones': 25, 'ezequiel': 26, 'daniel': 27,
+      'oseas': 28, 'joel': 29, 'amos': 30, 'abdias': 31, 'jonas': 32,
+      'miqueas': 33, 'nahum': 34, 'habacuc': 35, 'sofonias': 36,
+      'hageo': 37, 'zacarias': 38, 'malaquias': 39,
+      'mateo': 40, 'marcos': 41, 'lucas': 42, 'juan': 43, 'hechos': 44,
+      'romanos': 45, '1 corintios': 46, '2 corintios': 47, 'galatas': 48,
+      'efesios': 49, 'filipenses': 50, 'colosenses': 51,
+      '1 tesalonicenses': 52, '2 tesalonicenses': 53,
+      '1 timoteo': 54, '2 timoteo': 55, 'tito': 56, 'filemon': 57,
+      'hebreos': 58, 'santiago': 59, '1 pedro': 60, '2 pedro': 61,
+      '1 juan': 62, '2 juan': 63, '3 juan': 64, 'judas': 65, 'apocalipsis': 66
+    };
+
+    async function fetchVerseText(ref) {
+      const m = ref.match(/^(.+?)\s+(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?$/);
+      if (!m) return null;
+      const key = m[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+      const bookId = BIBLE_BOOKS[key];
+      if (!bookId) return null;
+      const chap = Number(m[2]);
+      const vStart = Number(m[3]);
+      const vEnd = m[4] ? Number(m[4]) : vStart;
+      const base = 'https://bolls.life' + bookId + '/' + chap + '/';
+      const parts = [];
+      for (let v = vStart; v <= Math.min(vEnd, vStart + 8); v++) {
+        const res = await fetch(base + v + '/');
+        if (!res.ok) break;
+        const data = await res.json();
+        if (data && data.text) parts.push(String(data.text).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
+      }
+      return parts.length ? parts.join(' ') : null;
+    }
     function renderLanguages() {
       langBar.innerHTML = '';
       state.languages.forEach((lang) => {
@@ -731,8 +669,7 @@
           const clean = name.trim();
           if (!clean) return;
           const id = 'lang_' + Date.now();
-          const color = PILL_COLORS[state.languages.length % PILL_COLORS.length];
-          state.languages.push({ id, name: clean, color });
+          state.languages.push({ id, name: clean, color: PILL_COLORS[state.languages.length % PILL_COLORS.length] });
           state.activeLang = id;
           saveState();
           renderAll();
@@ -787,7 +724,6 @@
       entry.media.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'media-item';
-
         const top = document.createElement('div');
         top.className = 'media-item-top';
         const label = document.createElement('span');
@@ -830,6 +766,7 @@
         mediaList.appendChild(div);
       });
     }
+
     function renderContent() {
       const entry = getCurrentEntry();
       const langObj = state.languages.find((l) => l.id === state.activeLang);
@@ -842,16 +779,26 @@
       commentsEditor.value = entry.comments;
       renderMedia();
     }
+    function selectBox(boxEl, editorEl) {
+      presentationDisplay.style.outline = 'none';
+      commentsDisplay.style.outline = 'none';
+      boxEl.style.outline = '2px solid #38bdf8';
+      boxEl.style.outlineOffset = '4px';
+      boxEl.style.borderRadius = '10px';
+      selectedEditor = editorEl;
+    }
 
     function toggleEditMode(forceState, focusTarget) {
       isEditing = typeof forceState === 'boolean' ? forceState : !isEditing;
       $('editBtnLabel').textContent = isEditing ? 'Listo' : 'Editar';
       if (isEditing) {
+        presentationDisplay.style.outline = 'none';
+        commentsDisplay.style.outline = 'none';
         presentationDisplay.style.display = 'none';
         presentationEditor.style.display = 'block';
         commentsDisplay.style.display = 'none';
         commentsEditor.style.display = 'block';
-        (focusTarget || presentationEditor).focus();
+        (focusTarget || selectedEditor || presentationEditor).focus();
       } else {
         const entry = getCurrentEntry();
         entry.presentation = presentationEditor.value;
@@ -865,20 +812,7 @@
       }
     }
 
-        let selectedEditor = presentationEditor;
-    let lastTapBox = null;
-    let lastTapTime = 0;
-
-    function selectBox(boxEl, editorEl) {
-      presentationDisplay.style.outline = 'none';
-      commentsDisplay.style.outline = 'none';
-      boxEl.style.outline = '2px solid #38bdf8';
-      boxEl.style.outlineOffset = '4px';
-      boxEl.style.borderRadius = '10px';
-      selectedEditor = editorEl;
-    }
-
-    function handleBoxClick(e, boxEl, targetEditor) {
+    async function handleBoxClick(e, boxEl, targetEditor) {
       const link = e.target.closest('.scripture-link');
       if (link) {
         const ref = link.dataset.ref;
@@ -889,9 +823,32 @@
         }
         currentOpenVerse = ref;
         verseRefTitle.textContent = ref;
-        verseBodyText.textContent = state.verses[ref]
-          || 'Aún no has guardado el texto de ' + ref + '. Pulsa "Editar texto de este versículo" para agregarlo.';
         verseReaderBox.classList.add('visible');
+
+        if (!state.tnmVerses) state.tnmVerses = {};
+        verseTnmText.textContent = state.tnmVerses[ref]
+          || 'Sin texto TNM guardado para ' + ref + '. Pulsa "Editar texto TNM" para pegarlo.';
+
+        if (state.verses[ref]) {
+          verseBodyText.textContent = state.verses[ref];
+          return;
+        }
+
+        verseBodyText.textContent = 'Buscando ' + ref + '...';
+        try {
+          const text = await fetchVerseText(ref);
+          if (text) {
+            state.verses[ref] = text;
+            saveState();
+            if (currentOpenVerse === ref) verseBodyText.textContent = text;
+          } else if (currentOpenVerse === ref) {
+            verseBodyText.textContent = 'No se encontró ' + ref + '. Pulsa "Editar texto RV1960" para escribirlo.';
+          }
+        } catch {
+          if (currentOpenVerse === ref) {
+            verseBodyText.textContent = 'Sin conexión para buscar ' + ref + '. Pulsa "Editar texto RV1960" para agregarlo.';
+          }
+        }
         return;
       }
 
@@ -910,21 +867,30 @@
     presentationDisplay.addEventListener('click', (e) => handleBoxClick(e, presentationDisplay, presentationEditor));
     commentsDisplay.addEventListener('click', (e) => handleBoxClick(e, commentsDisplay, commentsEditor));
 
-
     verseReaderHeader.addEventListener('click', () => {
       verseReaderBox.classList.remove('visible');
       currentOpenVerse = null;
     });
     editVerseContentBtn.addEventListener('click', () => {
       if (!currentOpenVerse) return;
-      openModal('Texto bíblico: ' + currentOpenVerse, state.verses[currentOpenVerse] || '', true, (txt) => {
+      openModal('RV1960: ' + currentOpenVerse, state.verses[currentOpenVerse] || '', true, (txt) => {
         state.verses[currentOpenVerse] = txt.trim();
-        verseBodyText.textContent = state.verses[currentOpenVerse] || 'Texto vacío.';
+        verseBodyText.textContent = state.verses[currentOpenVerse] || 'Vacío (toca la cita para descargar de nuevo).';
         saveState();
-        showToast('Versículo guardado');
+        showToast('Texto RV1960 guardado');
       });
     });
-
+    editVerseTnmBtn.addEventListener('click', () => {
+      if (!currentOpenVerse) return;
+      if (!state.tnmVerses) state.tnmVerses = {};
+      openModal('TNM: ' + currentOpenVerse, state.tnmVerses[currentOpenVerse] || '', true, (txt) => {
+        state.tnmVerses[currentOpenVerse] = txt.trim();
+        verseTnmText.textContent = state.tnmVerses[currentOpenVerse]
+          || 'Sin texto TNM guardado para ' + currentOpenVerse + '.';
+        saveState();
+        showToast('Texto TNM guardado');
+      });
+    });
     categoryTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
       categoryMenu.classList.toggle('open');
@@ -939,7 +905,7 @@
       saveState();
     });
 
-    $('btnEdit').addEventListener('click', () => toggleEditMode());
+    $('btnEdit').addEventListener('click', () => toggleEditMode(undefined, selectedEditor));
     $('btnSave').addEventListener('click', () => {
       if (isEditing) toggleEditMode(false);
       else saveState();
@@ -972,7 +938,8 @@
       if (isEditing) toggleEditMode(false);
       const entry = getCurrentEntry();
       const msg = '*Carpeta de Predicación (' + state.activeCategory + ')*\n\n' + entry.presentation + (entry.comments ? '\n\n_Notas:_ ' + entry.comments : '');
-      window.open('https://wa.me' + encodeURIComponent(msg), '_blank');
+      const waBase = 'https://' + 'wa.me/?text=';
+      window.open(waBase + encodeURIComponent(msg), '_blank');
     });
     $('btnFontSize').addEventListener('click', () => {
       state.fontSize = state.fontSize >= 24 ? 15 : state.fontSize + 2;
