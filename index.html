@@ -865,27 +865,51 @@
       }
     }
 
-    function handleBoxClick(e, targetEditor) {
-      const link = e.target.closest('.scripture-link');
-      if (!link) {
-        toggleEditMode(true, targetEditor);
-        return;
-      }
-      const ref = link.dataset.ref;
-      if (currentOpenVerse === ref && verseReaderBox.classList.contains('visible')) {
-        verseReaderBox.classList.remove('visible');
-        currentOpenVerse = null;
-        return;
-      }
-      currentOpenVerse = ref;
-      verseRefTitle.textContent = ref;
-      verseBodyText.textContent = state.verses[ref]
-        || 'Aún no has guardado el texto de ' + ref + '. Pulsa "Editar texto de este versículo" para agregarlo.';
-      verseReaderBox.classList.add('visible');
+        let selectedEditor = presentationEditor;
+    let lastTapBox = null;
+    let lastTapTime = 0;
+
+    function selectBox(boxEl, editorEl) {
+      presentationDisplay.style.outline = 'none';
+      commentsDisplay.style.outline = 'none';
+      boxEl.style.outline = '2px solid #38bdf8';
+      boxEl.style.outlineOffset = '4px';
+      boxEl.style.borderRadius = '10px';
+      selectedEditor = editorEl;
     }
 
-    presentationDisplay.addEventListener('click', (e) => handleBoxClick(e, presentationEditor));
-    commentsDisplay.addEventListener('click', (e) => handleBoxClick(e, commentsEditor));
+    function handleBoxClick(e, boxEl, targetEditor) {
+      const link = e.target.closest('.scripture-link');
+      if (link) {
+        const ref = link.dataset.ref;
+        if (currentOpenVerse === ref && verseReaderBox.classList.contains('visible')) {
+          verseReaderBox.classList.remove('visible');
+          currentOpenVerse = null;
+          return;
+        }
+        currentOpenVerse = ref;
+        verseRefTitle.textContent = ref;
+        verseBodyText.textContent = state.verses[ref]
+          || 'Aún no has guardado el texto de ' + ref + '. Pulsa "Editar texto de este versículo" para agregarlo.';
+        verseReaderBox.classList.add('visible');
+        return;
+      }
+
+      const now = Date.now();
+      if (lastTapBox === boxEl && now - lastTapTime < 400) {
+        selectBox(boxEl, targetEditor);
+        lastTapBox = null;
+        lastTapTime = 0;
+        showToast('Cuadro seleccionado: toca el lápiz para editar');
+      } else {
+        lastTapBox = boxEl;
+        lastTapTime = now;
+      }
+    }
+
+    presentationDisplay.addEventListener('click', (e) => handleBoxClick(e, presentationDisplay, presentationEditor));
+    commentsDisplay.addEventListener('click', (e) => handleBoxClick(e, commentsDisplay, commentsEditor));
+
 
     verseReaderHeader.addEventListener('click', () => {
       verseReaderBox.classList.remove('visible');
