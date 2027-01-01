@@ -1,1203 +1,1044 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-  <link rel="apple-touch-icon" href="./icon-512.png">
-  <link rel="manifest" href="./manifest.json">
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Carpeta de Predicación</title>
-  
-  <!-- Metadatos para instalar como App / Acceso directo en el teléfono -->
-  <meta name="theme-color" content="#4a6da7">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Predicación">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="application-name" content="Predicación">
-
-  
   <style>
     :root {
-      --primary: #4a6da7;
-      --primary-hover: #3b5887;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #2c3e50;
-      --border: #dce1e7;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); margin: 0; padding: 14px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
-    h1 { margin: 0; font-size: 1.35rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
-    
-    button {
-      background-color: var(--primary); color: white; border: none; padding: 9px 14px;
-      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    button:hover { background-color: var(--primary-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.secondary { background-color: #6c757d; }
-    button.secondary:hover { background-color: #5a6268; }
-    button.danger { background-color: #dc3545; }
-    button.danger:hover { background-color: #c82333; }
-    button.info { background-color: #17a2b8; }
-    button.info:hover { background-color: #138496; }
-
-    /* Grid de Miniaturas (Solo en inicio) */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-      cursor: pointer; transition: transform 0.2s; border: 1px solid var(--border); display: flex; flex-direction: column;
-    }
-    .card:hover { transform: translateY(-3px); }
-    .card img { width: 100%; height: 190px; object-fit: cover; background: #e9ecef; }
-    .card-title { padding: 10px; font-weight: 600; font-size: 0.88rem; text-align: center; }
-
-    /* Modales */
-    .modal-bg {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.55); justify-content: center; align-items: center; z-index: 100; padding: 15px;
-    }
-    .modal { background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
-    .form-group { margin-bottom: 15px; }
-    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
-    .form-group input[type="text"], .form-group input[type="file"], .form-group textarea {
-      width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;
+      --font-scale: 16px;
+      --text-color: #1e293b;
+      --font-weight-mode: 400;
+      --bg-card: rgba(255, 255, 255, 0.90);
+      --celeste: #0284c7;
+      --celeste-hover: #0369a1;
+      --pastel-pink: #ff85c0;
+      --pastel-mint: #6ee7b7;
+      --pastel-blue: #7dd3fc;
+      --pastel-lavender: #d8b4fe;
+      --pastel-peach: #fdba74;
+      --pastel-yellow: #fde047;
     }
 
-    /* Vista Detalle del Tratado */
-    #detail-view { display: none; background: var(--card); padding: 16px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); align-items: center; }
-    
-    /* Botones de idiomas arriba en cuadrícula compacta 2x2 */
-    .variants-bar-top {
-      margin-bottom: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    .variants-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .variant-btn {
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border-radius: 8px;
-      border: 1.5px solid transparent;
+
+    body {
+      min-height: 100vh;
+      background-color: #f4f1ea;
+      background-image: 
+        linear-gradient(to bottom, rgba(252, 249, 242, 0.86), rgba(248, 244, 235, 0.90)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 800 900'%3E%3Crect width='800' height='900' fill='%23efe7d6'/%3E%3Cpath d='M0 620 L800 620 L800 900 L0 900 Z' fill='%23dfd3bc'/%3E%3Cpath d='M0 200 L220 260 L220 680 L0 740 Z' fill='%23e5d7be' stroke='%23cbbba0' stroke-width='3'/%3E%3Cpath d='M800 200 L580 260 L580 680 L800 740 Z' fill='%23e5d7be' stroke='%23cbbba0' stroke-width='3'/%3E%3Crect x='60' y='360' width='90' height='220' rx='6' fill='%23c4a47c'/%3E%3Crect x='650' y='360' width='90' height='220' rx='6' fill='%23c4a47c'/%3E%3Ccircle cx='350' cy='430' r='34' fill='%23d4b499'/%3E%3Cpath d='M300 640 C300 500 400 500 400 640 Z' fill='%2393b5c6'/%3E%3Ccircle cx='455' cy='445' r='31' fill='%23d4b499'/%3E%3Cpath d='M410 640 C410 515 500 515 500 640 Z' fill='%23c9ada7'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      justify-content: center;
       color: #1e293b;
-      transition: all 0.18s ease;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .variant-btn.es-btn { background-color: #d9f2ff; border-color: #7dd3fc; color: #0369a1; }
-    .variant-btn.occ-btn { background-color: #d1fae5; border-color: #34d399; color: #065f46; }
-    .variant-btn.cen-btn { background-color: #fef9c3; border-color: #facc15; color: #854d0e; }
-    .variant-btn.ori-btn { background-color: #fce7f3; border-color: #f472b6; color: #9d174d; }
-    .variant-btn.active { box-shadow: 0 0 0 2px currentColor; transform: scale(0.99); }
-    .variant-btn:not(.active) { opacity: 0.85; }
-    .variant-btn:not(.active):hover { opacity: 1; filter: brightness(0.97); }
 
-    .text-section { margin-bottom: 16px; }
-    .text-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px; }
-    .text-section label { font-weight: 700; color: var(--primary); margin: 0; font-size: 0.92rem; }
-    
-    /* Selector de colores de fuente (Negro, Rojo, Azul) */
-    .color-picker-group {
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 96px 14px;
+      position: relative;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 4px 2px;
+    }
+
+    .header-folder-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14));
+    }
+
+    .app-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .lang-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lang-pill {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #f1f5f9;
-      padding: 4px 8px;
-      border-radius: 20px;
-      border: 1px solid #e2e8f0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
     }
-    .color-picker-label {
-      font-size: 0.75rem;
-      color: #64748b;
-      font-weight: 600;
-      margin-right: 2px;
+
+    .lang-pill.active {
+      outline: 2.5px solid #0f172a;
+      transform: translateY(-1px);
     }
-    .color-dot {
-      width: 22px;
-      height: 22px;
+
+    .lang-edit-btn {
+      background: rgba(255,255,255,0.65);
       border-radius: 50%;
-      border: 2px solid white;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.15s;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
     }
-    .color-dot:hover { transform: scale(1.1); }
-    .color-dot.active { outline: 2px solid #4a6da7; transform: scale(1.12); }
-    .color-dot.black { background-color: #111827; }
-    .color-dot.red { background-color: #dc2626; }
-    .color-dot.blue { background-color: #1d4ed8; }
 
-    /* Editor enriquecido para cuadro superior e inferior */
-    .rich-editor {
-      width: 100%;
-      min-height: 105px;
-      padding: 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.98rem;
-      line-height: 1.5;
+    .add-lang-btn {
       background: #ffffff;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
-    .rich-editor:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-    .rich-editor:empty:before {
-      content: attr(data-placeholder);
-      color: #94a3b8;
-      pointer-events: none;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* Caja de audio local */
-    .audio-box {
-      margin-top: 8px;
-      background-color: #f8fafc;
-      border: 1px solid #dbe3ec;
-      border-radius: 8px;
-      padding: 8px 10px;
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 30;
     }
-    .audio-box.in-popup {
-      background-color: #ffffff;
-      border-color: #bfdbfe;
+
+    .category-dropdown-wrapper {
+      position: relative;
     }
-    .audio-controls-row {
+
+    .category-trigger {
+      background: linear-gradient(135deg, #fed7aa, #fdba74);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(251, 146, 60, 0.25);
+    }
+
+    .category-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 215px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      padding: 6px;
+      border: 1px solid #e2e8f0;
+      z-index: 50;
+    }
+
+    .category-menu.open {
+      display: block;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .category-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .audio-file-name {
-      font-size: 0.8rem;
-      color: #475569;
-      font-weight: 600;
-      flex: 1;
-      min-width: 120px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .audio-player {
-      width: 100%;
-      height: 36px;
-      margin-top: 8px;
-      border-radius: 6px;
     }
 
-    /* Cuadro del medio (Modo Lectura con citas bíblicas azules + Modo Edición) */
-    textarea.main-tract-text {
-      width: 100%;
-      min-height: 200px;
-      padding: 12px;
-      background-color: #fcfdfe;
-      border: 1.5px solid #c5d3e8;
-      border-radius: 8px;
-      font-size: 0.98rem;
-      line-height: 1.55;
-      resize: vertical;
+    .category-item:hover, .category-item.selected {
+      background: #fff7ed;
+      color: #c2410c;
     }
-    textarea.main-tract-text:focus { outline: none; border-color: var(--primary); }
 
-    .tract-reader-view {
-      width: 100%;
-      min-height: 200px;
-      padding: 13px;
-      background-color: #fcfdfe;
-      border: 1.5px solid #c5d3e8;
-      border-radius: 8px;
-      font-size: 1rem;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      color: #1e293b;
-    }
-    .bible-ref {
-      color: #1d4ed8;
+    .category-add-item {
+      border-top: 1px solid #f1f5f9;
+      margin-top: 4px;
+      padding-top: 9px;
+      color: #0284c7;
       font-weight: 700;
-      text-decoration: underline;
-      text-decoration-style: dotted;
-      text-underline-offset: 3px;
-      cursor: pointer;
-      background-color: #eff6ff;
-      padding: 1px 5px;
-      border-radius: 4px;
-      transition: background 0.15s;
-    }
-    .bible-ref:hover {
-      background-color: #dbeafe;
     }
 
-    /* Tarjeta desplegable de texto bíblico al hacer clic en una cita azul */
-    .scripture-popup-box {
-      display: none;
-      margin-top: 10px;
-      background-color: #eff6ff;
-      border: 1.5px solid #93c5fd;
-      border-radius: 10px;
-      padding: 14px;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.12);
-      animation: fadeIn 0.18s ease-out;
+    .bold-toggle-btn {
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #0369a1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.15);
+      transition: all 0.15s ease;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+
+    .bold-toggle-btn.active {
+      background: #38bdf8;
+      color: #ffffff;
+      border-color: #0284c7;
     }
-    .scripture-popup-header {
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+
+    .card-header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .badge-lang-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .rich-text-display {
+      min-height: 118px;
+      max-height: 195px;
+      overflow-y: auto;
+      font-size: var(--font-scale);
+      color: var(--text-color);
+      font-weight: var(--font-weight-mode);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      min-height: 118px;
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: var(--font-scale);
+      color: var(--text-color);
+      font-weight: var(--font-weight-mode);
+      line-height: 1.5;
+      resize: vertical;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .scripture-link {
+      color: var(--celeste);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 1.8px;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .scripture-link:hover {
+      color: var(--celeste-hover);
+    }
+
+    .verse-reader-box {
+      display: none;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #faf5ff 100%);
+      border: 1.5px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 12px 14px;
+      animation: slideDown 0.2s ease;
+    }
+
+    .verse-reader-box.visible {
+      display: block;
+    }
+
+    .verse-reader-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .verse-ref-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #0369a1;
+    }
+
+    .verse-hide-hint {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .verse-body-text {
+      font-size: calc(var(--font-scale) * 0.96);
+      color: #1e293b;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .verse-edit-btn {
+      margin-top: 8px;
+      background: transparent;
+      border: none;
+      color: #0284c7;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .media-bar {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
-    .scripture-popup-title {
+
+    .media-pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: #1e40af;
-      font-size: 0.95rem;
-    }
-    .close-x-btn {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border-radius: 6px;
-      background-color: #64748b;
-      color: white;
-      font-size: 0.95rem;
-      font-weight: 700;
-      line-height: 1;
+      color: #0f172a;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
     }
-    .close-x-btn:hover {
-      background-color: #475569;
-    }
-    .scripture-textarea {
-      width: 100%;
-      min-height: 95px;
-      padding: 10px;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      font-size: 0.96rem;
-      line-height: 1.5;
-      background-color: #ffffff;
-      color: #1e293b;
-      resize: vertical;
-    }
-    .scripture-textarea:focus { outline: none; border-color: #2563eb; }
 
-    .status-msg { font-size: 0.82rem; color: #28a745; margin-top: 4px; height: 18px; }
-    .small-btn { padding: 5px 10px; font-size: 0.8rem; }
-    .install-steps { line-height: 1.6; font-size: 0.95rem; padding-left: 20px; }
-    .install-steps li { margin-bottom: 8px; }
+    .btn-add-audio { background: #a7f3d0; }
+    .btn-rec-audio { background: #fecdd3; }
+    .btn-rec-audio.recording {
+      background: #ef4444;
+      color: #ffffff;
+      animation: pulse 1s infinite;
+    }
+    .btn-add-video { background: #ddd6fe; }
+
+    .media-attachments-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .media-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .media-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .media-item audio, .media-item video {
+      width: 100%;
+      border-radius: 8px;
+      max-height: 150px;
+    }
+
+    .delete-media-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .comments-display {
+      min-height: 76px;
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: calc(var(--font-scale) * 0.95);
+      color: var(--text-color);
+      font-weight: var(--font-weight-mode);
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .comments-textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      padding: 9px;
+      font-size: calc(var(--font-scale) * 0.95);
+      color: var(--text-color);
+      font-weight: var(--font-weight-mode);
+      resize: vertical;
+      outline: none;
+    }
+
+    .bottom-toolbar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 468px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 8px 6px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.16);
+      border: 1px solid #e2e8f0;
+      z-index: 40;
+    }
+
+    .tool-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 12px;
+      transition: transform 0.12s ease;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.93);
+    }
+
+    .tool-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .tool-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #1e293b;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .bg-save { background: #fed7aa; }
+    .bg-delete { background: #fecaca; }
+    .bg-edit { background: #fef08a; }
+    .bg-copy { background: #bae6fd; }
+    .bg-whatsapp { background: #86efac; }
+    .bg-size { background: #e9d5ff; }
+    .bg-palette { background: linear-gradient(135deg, #fbcfe8, #bae6fd, #bbf7d0); }
+
+    .palette-popover {
+      display: none;
+      position: fixed;
+      bottom: 84px;
+      right: 18px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+      border: 1px solid #e2e8f0;
+      z-index: 60;
+    }
+
+    .palette-popover.open {
+      display: block;
+    }
+
+    .palette-swatches {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.22);
+    }
+
+    .modal-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .modal-input, .modal-textarea {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .modal-input:focus, .modal-textarea:focus {
+      border-color: #0284c7;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-modal-cancel {
+      background: #f1f5f9;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+      background: #0284c7;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <!-- VISTA PRINCIPAL (CARPETA DE MINIATURAS) -->
-  <div id="home-view">
-    <header>
-      <h1>💼 Carpeta de Predicación</h1>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="info" onclick="openInstallModal()">📲 Instalar en teléfono</button>
-        <button type="button" onclick="openModal()">+ Nuevo Tratado</button>
-      </div>
+  <div class="toast" id="toast">Guardado correctamente</div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <svg class="header-folder-icon" viewBox="0 0 48 48" fill="none" xmlns="http://w3.org">
+        <path d="M4 12C4 9.79086 5.79086 8 8 8H18.3431C19.404 8 20.4214 8.42143 21.1716 9.17157L23.4142 11.4142C23.7893 11.7893 24.298 12 24.8284 12H40C42.2091 12 44 13.7909 44 16V36C44 38.2091 42.2091 40 40 40H8C5.79086 40 4 38.2091 4 36V12Z" fill="#F59E0B"/>
+        <path d="M4 17C4 14.7909 5.79086 13 8 13H40C42.2091 13 44 14.7909 44 17V36C44 38.2091 42.2091 40 40 40H8C5.79086 40 4 38.2091 4 36V17Z" fill="#FBBF24"/>
+        <rect x="11" y="19" width="26" height="15" rx="3" fill="#38BDF8"/>
+        <path d="M16 24H32M16 29H26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h1 class="app-title">Carpeta de Predicación</h1>
     </header>
-    <div id="tracts-grid" class="grid"></div>
-  </div>
 
-  <!-- VISTA DETALLE -->
-  <div id="detail-view">
-    <div class="toolbar">
-      <button type="button" class="secondary small-btn" onclick="goHome()">← Volver</button>
-      <h2 id="detail-title" style="margin: 0; font-size: 1.15rem; flex: 1; text-align: center;"></h2>
-      <button type="button" class="danger small-btn" onclick="deleteCurrentTract()">🗑️ Eliminar</button>
-    </div>
+    <nav class="lang-bar" id="langBar"></nav>
 
-    <!-- BOTONES DE IDIOMAS ARRIBA (2 por fila, tonos pastel luminosos) -->
-    <div class="variants-bar-top">
-      <div id="variants-buttons-container" class="variants-grid"></div>
-    </div>
-
-    <!-- 1. CUADRO DE TEXTO ARRIBA (Con selector de color Negro, Rojo y Azul + Audio local) -->
-    <div class="text-section">
-      <div class="text-section-header">
-        <label id="label-top-box">💬 Introducción / Presentación (Español):</label>
-        <div class="color-picker-group" title="Elige el color para escribir o cambiar texto seleccionado">
-          <span class="color-picker-label">Color:</span>
-          <button type="button" class="color-dot black active" data-editor="top" data-color="#111827" onclick="setEditorColor('top', '#111827', this)" title="Negro"></button>
-          <button type="button" class="color-dot red" data-editor="top" data-color="#dc2626" onclick="setEditorColor('top', '#dc2626', this)" title="Rojo"></button>
-          <button type="button" class="color-dot blue" data-editor="top" data-color="#1d4ed8" onclick="setEditorColor('top', '#1d4ed8', this)" title="Azul"></button>
-        </div>
+    <div class="controls-row">
+      <div class="category-dropdown-wrapper">
+        <button type="button" class="category-trigger" id="categoryTrigger">
+          <span id="categoryBtnText">Categorías: Tratados</span>
+          <span>▼</span>
+        </button>
+        <div class="category-menu" id="categoryMenu"></div>
       </div>
-      <div id="top-text-editor" class="rich-editor" contenteditable="true" data-placeholder="Escribe aquí tu saludo o presentación (puedes cambiar el color de la letra arriba)..." oninput="saveCurrentPage()"></div>
 
-      <!-- Audio local debajo del primer cuadro -->
-      <div class="audio-box">
-        <div class="audio-controls-row">
-          <span id="top-audio-name" class="audio-file-name">Sin audio guardado</span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" id="top-audio-btn" class="secondary small-btn" onclick="document.getElementById('top-audio-input').click()">🎵 Agregar audio</button>
-            <button type="button" id="top-audio-del" class="danger small-btn" style="display:none;" onclick="deleteTopAudio()" title="Eliminar audio">🗑️</button>
+      <button type="button" class="bold-toggle-btn" id="boldToggleBtn" title="Activar o desactivar letra negrita">
+        <strong>N</strong> <span>Negrita</span>
+      </button>
+    </div>
+
+    <section class="card">
+      <div class="card-header-row">
+        <h2 class="card-title">Presentación Introductoria</h2>
+        <span class="badge-lang-cat" id="activeContextBadge">Español · Tratados</span>
+      </div>
+
+      <div class="rich-text-display" id="presentationDisplay"></div>
+      <textarea class="editor-textarea" id="presentationEditor" style="display:none;" placeholder="Escribe aquí tu presentación. Ejemplo: Hola, leamos Salmo 83:18 o Apocalipsis 21:4..."></textarea>
+
+      <div class="verse-reader-box" id="verseReaderBox">
+        <div class="verse-reader-header" id="verseReaderHeader">
+          <span class="verse-ref-title" id="verseRefTitle">Salmo 83:18</span>
+          <span class="verse-hide-hint">▲ Tocar cita para ocultar</span>
+        </div>
+        <div class="verse-body-text" id="verseBodyText"></div>
+        <button type="button" class="verse-edit-btn" id="editVerseContentBtn">Editar texto de este versículo</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="media-bar">
+        <button type="button" class="media-pill-btn btn-add-audio" id="addAudioBtn">🎵 Agregar audio</button>
+        <button type="button" class="media-pill-btn btn-rec-audio" id="recAudioBtn">🎙️ Grabar audio</button>
+        <button type="button" class="media-pill-btn btn-add-video" id="addVideoBtn">🎬 Video</button>
+        <input type="file" id="audioFileInput" accept="audio/*" style="display:none;" />
+        <input type="file" id="videoFileInput" accept="video/*" style="display:none;" />
+      </div>
+      <div class="media-attachments-list" id="mediaList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header-row">
+        <h2 class="card-title">✏️ Comentarios / Notas</h2>
+      </div>
+      <div class="comments-display" id="commentsDisplay"></div>
+      <textarea class="comments-textarea" id="commentsEditor" style="display:none;" placeholder="Anota preguntas pendientes o textos como Juan 17:3..."></textarea>
+    </section>
+
+    <footer class="bottom-toolbar">
+      <button type="button" class="tool-btn" id="btnSave" title="Guardar">
+        <div class="tool-icon-box bg-save">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <span class="tool-label">Guardar</span>
+      </button>
+
+      <button type="button" class="tool-btn" id="btnDelete" title="Borrar contenido actual">
+        <div class="tool-icon-box bg-delete">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+            <path d="M5 6l1.5 14a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5L19 6"></path>
+            <line x1="9" y1="10" x2="9.5"
+            function renderContent() {
+      const entry = getCurrentEntry();
+      const langObj = state.languages.find(l => l.id === state.activeLang);
+      activeContextBadge.textContent = `${langObj ? langObj.name : ''} · ${state.activeCategory}`;
+
+      presentationDisplay.innerHTML = formatScriptures(entry.presentation);
+      presentationEditor.value = entry.presentation;
+
+      commentsDisplay.innerHTML = entry.comments
+        ? formatScriptures(entry.comments)
+        : '<span style="color:#94a3b8; font-style:italic;">Sin comentarios todavía...</span>';
+      commentsEditor.value = entry.comments;
+
+      renderMedia();
+    }
+
+    function renderMedia() {
+      const entry = getCurrentEntry();
+      mediaList.innerHTML = '';
+      entry.media.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'media-item';
+        div.innerHTML = `
+          <div class="media-item-top">
+            <span>${item.type === 'audio' ? '🎵 ' : '🎬 '}${item.name}</span>
+            <button type="button" class="delete-media-btn" data-idx="${index}">Quitar</button>
           </div>
-          <input type="file" id="top-audio-input" accept="audio/*" style="display:none;" onchange="handleTopAudioUpload(event)">
-        </div>
-        <audio id="top-audio-player" class="audio-player" controls style="display:none;"></audio>
-      </div>
-    </div>
-
-    <!-- 2. CUADRO DE TEXTO EN MEDIO (Texto del Tratado con citas bíblicas interactivas en azul) -->
-    <div class="text-section">
-      <div class="text-section-header">
-        <label id="label-middle-box">📄 Texto del tratado (Español):</label>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" id="toggle-edit-middle-btn" class="small-btn" onclick="toggleMiddleEditMode()">✏️ Editar texto</button>
-          <button type="button" class="secondary small-btn" onclick="document.getElementById('txt-upload').click()">📂 Cargar .txt</button>
-          <input type="file" id="txt-upload" accept=".txt,text/plain" style="display:none" onchange="handleTxtUpload(event)">
-        </div>
-      </div>
-
-      <!-- Vista Lectura (Muestra textos bíblicos en azul clicables) -->
-      <div id="middle-reader-view" class="tract-reader-view"></div>
-
-      <!-- Vista Edición (Para pegar/escribir o modificar el texto del tratado) -->
-      <textarea id="middle-text-box" class="main-tract-text" style="display:none;" placeholder="Pega aquí el texto del tratado. Las citas bíblicas (ej. Juan 3:16, Salmo 37:29) se pondrán en azul automáticamente al finalizar..." oninput="saveCurrentPage()"></textarea>
-
-      <!-- Cuadro desplegable del Texto Bíblico seleccionado con botón X + Audio local -->
-      <div id="scripture-popup" class="scripture-popup-box">
-        <div class="scripture-popup-header">
-          <span id="scripture-popup-title" class="scripture-popup-title">📖 Texto bíblico</span>
-          <button type="button" class="close-x-btn" onclick="closeScripturePopup()" title="Cerrar">✕</button>
-        </div>
-        <textarea id="scripture-popup-textarea" class="scripture-textarea" placeholder="Escribe o pega aquí el versículo bíblico..." oninput="saveCurrentScripture()"></textarea>
-
-        <!-- Audio local dentro del recuadro de la cita bíblica -->
-        <div class="audio-box in-popup">
-          <div class="audio-controls-row">
-            <span id="scripture-audio-name" class="audio-file-name">Sin audio para esta cita</span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" id="scripture-audio-btn" class="secondary small-btn" onclick="document.getElementById('scripture-audio-input').click()">🎵 Agregar audio</button>
-              <button type="button" id="scripture-audio-del" class="danger small-btn" style="display:none;" onclick="deleteScriptureAudio()" title="Eliminar audio">🗑️</button>
-            </div>
-            <input type="file" id="scripture-audio-input" accept="audio/*" style="display:none;" onchange="handleScriptureAudioUpload(event)">
-          </div>
-          <audio id="scripture-audio-player" class="audio-player" controls style="display:none;"></audio>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. CUADRO DE TEXTO ABAJO (Con selector de color Negro, Rojo y Azul) -->
-    <div class="text-section">
-      <div class="text-section-header">
-        <label id="label-bottom-box">📝 Conclusión, textos y observaciones (Español):</label>
-        <div class="color-picker-group" title="Elige el color para escribir o cambiar texto seleccionado">
-          <span class="color-picker-label">Color:</span>
-          <button type="button" class="color-dot black active" data-editor="bottom" data-color="#111827" onclick="setEditorColor('bottom', '#111827', this)" title="Negro"></button>
-          <button type="button" class="color-dot red" data-editor="bottom" data-color="#dc2626" onclick="setEditorColor('bottom', '#dc2626', this)" title="Rojo"></button>
-          <button type="button" class="color-dot blue" data-editor="bottom" data-color="#1d4ed8" onclick="setEditorColor('bottom', '#1d4ed8', this)" title="Azul"></button>
-        </div>
-      </div>
-      <div id="bottom-text-editor" class="rich-editor" contenteditable="true" data-placeholder="Escribe aquí la conclusión, preguntas para revisita o notas..." oninput="saveCurrentPage()"></div>
-      <div id="save-status" class="status-msg"></div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL PARA AGREGAR TRATADO -->
-<div id="add-modal" class="modal-bg">
-  <div class="modal">
-    <h3 style="margin-top:0;">Agregar Nuevo Tratado</h3>
-    <div class="form-group">
-      <label>Título del tratado:</label>
-      <input type="text" id="new-title" placeholder="Ej. ¿Volverán a vivir los muertos?">
-    </div>
-    <div class="form-group">
-      <label>Imagen de portada (miniatura para la carpeta):</label>
-      <input type="file" id="new-img" accept="image/*">
-    </div>
-    <div class="form-group">
-      <label>Archivo de texto del tratado en Español (.txt) (opcional):</label>
-      <input type="file" id="new-txt-file" accept=".txt,text/plain" style="margin-bottom:8px;" onchange="loadNewTxtFile(event)">
-      <textarea id="new-tract-text" rows="4" placeholder="Sube un archivo .txt o pega aquí el texto del tratado en español..."></textarea>
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:10px;">
-      <button type="button" class="secondary" onclick="closeModal()">Cancelar</button>
-      <button type="button" id="save-tract-btn" onclick="addNewTract()">Guardar Tratado</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL INSTRUCCIONES DE ACCESO DIRECTO -->
-<div id="install-modal" class="modal-bg">
-  <div class="modal">
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-      <img id="preview-icon" src="" alt="Icono" style="width:56px; height:56px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
-      <div>
-        <h3 style="margin:0;">Agregar a pantalla de inicio</h3>
-        <small style="color:#6c757d;">Acceso directo con icono de predicación</small>
-      </div>
-    </div>
-    <p style="font-size:0.9rem; margin-bottom:10px;">Para tener esta carpeta como una aplicación en la pantalla principal de tu teléfono:</p>
-    <ul class="install-steps">
-      <li><strong>En Android (Chrome):</strong> Toca los <strong>tres puntos (⋮)</strong> arriba a la derecha y selecciona <em>"Agregar a la pantalla principal"</em> o <em>"Instalar aplicación"</em>.</li>
-      <li><strong>En iPhone / iPad (Safari):</strong> Toca el botón <strong>Compartir (cuadro con flecha hacia arriba)</strong> abajo en el centro y elige <em>"Agregar a inicio"</em>.</li>
-    </ul>
-    <div style="display:flex; justify-content:flex-end;">
-      <button type="button" onclick="closeInstallModal()">Entendido</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  const LANG_PAGES = {
-    es: { name: "Español", btnClass: "es-btn" },
-    occidental: { name: "Kaqchikel Occidental", btnClass: "occ-btn" },
-    central: { name: "Kaqchikel Central", btnClass: "cen-btn" },
-    oriental: { name: "Kaqchikel Oriental", btnClass: "ori-btn" }
-  };
-
-  function drawRoundRect(ctx, x, y, width, height, radius) {
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y);
-    ctx.lineTo(x + width - radius, y);
-    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-    ctx.lineTo(x + width, y + height - radius);
-    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-    ctx.lineTo(x + radius, y + height);
-    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-    ctx.lineTo(x, y + radius);
-    ctx.quadraticCurveTo(x, y, x + radius, y);
-    ctx.closePath();
-  }
-
-   function setupAppIcon() {
-    const preview = document.getElementById('preview-icon');
-    if (preview) {
-      preview.src = './icon-512.png';
-    }
-  }
-  setupAppIcon();
-
-
-  let db = null;
-  let tracts = [];
-  let currentId = null;
-  let currentLang = "es";
-  let isEditingMiddle = false;
-  let activeScriptureKey = null;
-  let topAudioObjectUrl = null;
-  let scriptureAudioObjectUrl = null;
-  const STORAGE_KEY = "CarpetaJW_Kaqchikel_v7";
-
-  function initStorage() {
-    if (!window.indexedDB) {
-      loadFromLocalStorage();
-      return;
-    }
-    try {
-      const request = indexedDB.open("CarpetaJW_DB_v7", 2);
-      request.onupgradeneeded = e => {
-        db = e.target.result;
-        if (!db.objectStoreNames.contains("tracts")) {
-          db.createObjectStore("tracts", { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains("audios")) {
-          db.createObjectStore("audios", { keyPath: "key" });
-        }
-      };
-      request.onsuccess = e => {
-        db = e.target.result;
-        loadTracts();
-      };
-      request.onerror = () => {
-        db = null;
-        loadFromLocalStorage();
-      };
-    } catch (e) {
-      db = null;
-      loadFromLocalStorage();
-    }
-  }
-
-  function loadFromLocalStorage() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      tracts = raw ? JSON.parse(raw) : [];
-    } catch (e) {
-      tracts = [];
-    }
-    if (tracts.length === 0) createDefaultTract();
-    else renderGrid();
-  }
-
-  function syncLocalStorage() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tracts));
-    } catch (e) {
-      console.warn("Almacenamiento local lleno, usando IndexedDB.");
-    }
-  }
-
-  function loadTracts() {
-    if (!db) {
-      loadFromLocalStorage();
-      return;
-    }
-    try {
-      const tx = db.transaction("tracts", "readonly");
-      const store = tx.objectStore("tracts");
-      const req = store.getAll();
-      req.onsuccess = () => {
-        tracts = req.result || [];
-        syncLocalStorage();
-        if (tracts.length === 0) createDefaultTract();
-        else renderGrid();
-      };
-      req.onerror = () => loadFromLocalStorage();
-    } catch (e) {
-      loadFromLocalStorage();
-    }
-  }
-
-  // --- FUNCIONES DE ALMACENAMIENTO LOCAL DE AUDIO (INDEXEDDB) ---
-  function getTopAudioKey(tractId, langKey) {
-    return `top_${tractId}_${langKey}`;
-  }
-
-  function getScriptureAudioKey(tractId, langKey, refKey) {
-    return `ref_${tractId}_${langKey}_${refKey}`;
-  }
-
-  function saveAudioRecord(key, file, callback) {
-    if (!db) {
-      alert("Tu navegador no permite almacenamiento local de audios (IndexedDB).");
-      return;
-    }
-    try {
-      const tx = db.transaction("audios", "readwrite");
-      tx.objectStore("audios").put({
-        key: key,
-        tractId: currentId,
-        name: file.name,
-        type: file.type,
-        blob: file
+          ${item.type === 'audio'
+            ? `<audio controls src="${item.url}"></audio>`
+            : `<video controls src="${item.url}"></video>`}
+        `;
+        div.querySelector('.delete-media-btn').onclick = () => {
+          entry.media.splice(index, 1);
+          saveState();
+          renderMedia();
+          showToast('Archivo eliminado');
+        };
+        mediaList.appendChild(div);
       });
-      tx.oncomplete = () => {
-        showSavedStatus();
-        if (callback) callback();
-      };
-      tx.onerror = () => alert("No se pudo guardar el audio localmente.");
-    } catch (e) {
-      alert("Error al guardar el audio: " + e.message);
     }
-  }
 
-  function getAudioRecord(key, callback) {
-    if (!db) {
-      callback(null);
-      return;
-    }
-    try {
-      const tx = db.transaction("audios", "readonly");
-      const req = tx.objectStore("audios").get(key);
-      req.onsuccess = () => callback(req.result || null);
-      req.onerror = () => callback(null);
-    } catch (e) {
-      callback(null);
-    }
-  }
+    function handleScriptureClick(e) {
+      const link = e.target.closest('.scripture-link');
+      if (!link) return;
+      const ref = link.dataset.ref;
 
-  function deleteAudioRecord(key, callback) {
-    if (!db) {
-      if (callback) callback();
-      return;
-    }
-    try {
-      const tx = db.transaction("audios", "readwrite");
-      tx.objectStore("audios").delete(key);
-      tx.oncomplete = () => {
-        showSavedStatus();
-        if (callback) callback();
-      };
-    } catch (e) {
-      if (callback) callback();
-    }
-  }
+      if (currentOpenVerse === ref && verseReaderBox.classList.contains('visible')) {
+        verseReaderBox.classList.remove('visible');
+        currentOpenVerse = null;
+        return;
+      }
 
-  function deleteAllAudiosForTract(tractId) {
-    if (!db) return;
-    try {
-      const tx = db.transaction("audios", "readwrite");
-      const store = tx.objectStore("audios");
-      const req = store.openCursor();
-      req.onsuccess = e => {
-        const cursor = e.target.result;
-        if (cursor) {
-          if (cursor.value.tractId === tractId) {
-            cursor.delete();
-          }
-          cursor.continue();
-        }
-      };
-    } catch (e) {
-      console.warn("No se pudieron limpiar los audios del tratado:", e);
+      currentOpenVerse = ref;
+      verseRefTitle.textContent = ref;
+      const savedText = state.verses[ref];
+      verseBodyText.textContent = savedText
+        ? savedText
+        : `Aún no has guardado el texto de ${ref}. Pulsa "Editar texto de este versículo" para agregarlo.`;
+      verseReaderBox.classList.add('visible');
     }
-  }
 
-  function stopAndResetTopAudioUI() {
-    const player = document.getElementById("top-audio-player");
-    player.pause();
-    player.removeAttribute("src");
-    player.style.display = "none";
-    if (topAudioObjectUrl) {
-      URL.revokeObjectURL(topAudioObjectUrl);
-      topAudioObjectUrl = null;
+    presentationDisplay.addEventListener('click', handleScriptureClick);
+    commentsDisplay.addEventListener('click', handleScriptureClick);
+
+    verseReaderHeader.addEventListener('click', () => {
+      verseReaderBox.classList.remove('visible');
+      currentOpenVerse = null;
+    });
+
+    editVerseContentBtn.addEventListener('click', () => {
+      if (!currentOpenVerse) return;
+      const existing = state.verses[currentOpenVerse] || '';
+      openModal(`Texto bíblico: ${currentOpenVerse}`, existing, true, (newVerseText) => {
+        state.verses[currentOpenVerse] = newVerseText.trim();
+        verseBodyText.textContent = state.verses[currentOpenVerse] || 'Texto vacío.';
+        saveState();
+        showToast('Versículo guardado');
+      });
+    });
+
+    categoryTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      categoryMenu.classList.toggle('open');
+    });
+
+    document.addEventListener('click', () => {
+      categoryMenu.classList.remove('open');
+      document.getElementById('palettePopover').classList.remove('open');
+    });
+
+    boldToggleBtn.addEventListener('click', () => {
+      state.isBold = !state.isBold;
+      applyTypography();
+      saveState();
+    });
+
+    function toggleEditMode(forceState) {
+      isEditing = typeof forceState === 'boolean' ? forceState : !isEditing;
+      const editBtnLabel = document.getElementById('editBtnLabel');
+
+      if (isEditing) {
+        presentationDisplay.style.display = 'none';
+        presentationEditor.style.display = 'block';
+        commentsDisplay.style.display = 'none';
+        commentsEditor.style.display = 'block';
+        editBtnLabel.textContent = 'Listo';
+        presentationEditor.focus();
+      } else {
+        const entry = getCurrentEntry();
+        entry.presentation = presentationEditor.value;
+        entry.comments = commentsEditor.value;
+        presentationDisplay.style.display = 'block';
+        presentationEditor.style.display = 'none';
+        commentsDisplay.style.display = 'block';
+        commentsEditor.style.display = 'none';
+        editBtnLabel.textContent = 'Editar';
+        saveState();
+        renderContent();
+      }
     }
-    document.getElementById("top-audio-name").innerText = "Sin audio guardado";
-    document.getElementById("top-audio-btn").innerText = "🎵 Agregar audio";
-    document.getElementById("top-audio-del").style.display = "none";
-  }
 
-  function loadTopAudioUI() {
-    stopAndResetTopAudioUI();
-    if (!currentId) return;
-    const key = getTopAudioKey(currentId, currentLang);
-    getAudioRecord(key, record => {
-      if (record && record.blob) {
-        topAudioObjectUrl = URL.createObjectURL(record.blob);
-        const player = document.getElementById("top-audio-player");
-        player.src = topAudioObjectUrl;
-        player.style.display = "block";
-        document.getElementById("top-audio-name").innerText = "🔊 " + record.name;
-        document.getElementById("top-audio-btn").innerText = "🔄 Cambiar audio";
-        document.getElementById("top-audio-del").style.display = "inline-flex";
+    document.getElementById('btnEdit').addEventListener('click', () => toggleEditMode());
+
+    document.getElementById('btnSave').addEventListener('click', () => {
+      if (isEditing) {
+        toggleEditMode(false);
+      } else {
+        saveState();
+      }
+      showToast('📁 Guardado en la carpeta');
+    });
+
+    document.getElementById('btnDelete').addEventListener('click', () => {
+      if (confirm('¿Deseas vaciar el texto y comentarios de esta categoría?')) {
+        const entry = getCurrentEntry();
+        entry.presentation = '';
+        entry.comments = '';
+        entry.media = [];
+        currentOpenVerse = null;
+        verseReaderBox.classList.remove('visible');
+        if (isEditing) toggleEditMode(false);
+        saveState();
+        renderContent();
+        showToast('🗑️ Contenido borrado');
       }
     });
-  }
 
-  function handleTopAudioUpload(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file || !currentId) return;
-    const key = getTopAudioKey(currentId, currentLang);
-    saveAudioRecord(key, file, () => {
-      loadTopAudioUI();
+    document.getElementById('btnCopy').addEventListener('click', () => {
+      if (isEditing) toggleEditMode(false);
+      const entry = getCurrentEntry();
+      const textToCopy = `${entry.presentation}\n\nNotas: ${entry.comments}`.trim();
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('📋 Texto copiado');
+      });
     });
-    event.target.value = "";
-  }
 
-  function deleteTopAudio() {
-    if (!currentId) return;
-    if (!confirm("¿Eliminar el audio de esta introducción?")) return;
-    const key = getTopAudioKey(currentId, currentLang);
-    deleteAudioRecord(key, () => {
-      stopAndResetTopAudioUI();
+    document.getElementById('btnWhatsapp').addEventListener('click', () => {
+      if (isEditing) toggleEditMode(false);
+      const entry = getCurrentEntry();
+      const msg = `*Carpeta de Predicación (${state.activeCategory})*\n\n${entry.presentation}${entry.comments ? '\n\n_Notas:_ ' + entry.comments : ''}`;
+      const url = `https://wa.me{encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
     });
-  }
 
-  function stopAndResetScriptureAudioUI() {
-    const player = document.getElementById("scripture-audio-player");
-    player.pause();
-    player.removeAttribute("src");
-    player.style.display = "none";
-    if (scriptureAudioObjectUrl) {
-      URL.revokeObjectURL(scriptureAudioObjectUrl);
-      scriptureAudioObjectUrl = null;
-    }
-    document.getElementById("scripture-audio-name").innerText = "Sin audio para esta cita";
-    document.getElementById("scripture-audio-btn").innerText = "🎵 Agregar audio";
-    document.getElementById("scripture-audio-del").style.display = "none";
-  }
-
-  function loadScriptureAudioUI(refKey) {
-    stopAndResetScriptureAudioUI();
-    if (!currentId || !refKey) return;
-    const key = getScriptureAudioKey(currentId, currentLang, refKey);
-    getAudioRecord(key, record => {
-      if (record && record.blob && activeScriptureKey === refKey) {
-        scriptureAudioObjectUrl = URL.createObjectURL(record.blob);
-        const player = document.getElementById("scripture-audio-player");
-        player.src = scriptureAudioObjectUrl;
-        player.style.display = "block";
-        document.getElementById("scripture-audio-name").innerText = "🔊 " + record.name;
-        document.getElementById("scripture-audio-btn").innerText = "🔄 Cambiar audio";
-        document.getElementById("scripture-audio-del").style.display = "inline-flex";
-      }
+    document.getElementById('btnFontSize').addEventListener('click', () => {
+      state.fontSize = state.fontSize >= 24 ? 15 : state.fontSize + 2;
+      applyTypography();
+      saveState();
+      showToast(`Tamaño de letra: ${state.fontSize}px`);
     });
-  }
 
-  function handleScriptureAudioUpload(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file || !currentId || !activeScriptureKey) return;
-    const key = getScriptureAudioKey(currentId, currentLang, activeScriptureKey);
-    saveAudioRecord(key, file, () => {
-      loadScriptureAudioUI(activeScriptureKey);
+    const palettePopover = document.getElementById('palettePopover');
+    document.getElementById('btnPalette').addEventListener('click', (e) => {
+      e.stopPropagation();
+      palettePopover.classList.toggle('open');
     });
-    event.target.value = "";
-  }
 
-  function deleteScriptureAudio() {
-    if (!currentId || !activeScriptureKey) return;
-    if (!confirm("¿Eliminar el audio de esta cita bíblica?")) return;
-    const key = getScriptureAudioKey(currentId, currentLang, activeScriptureKey);
-    deleteAudioRecord(key, () => {
-      stopAndResetScriptureAudioUI();
+    document.querySelectorAll('.swatch').forEach((swatch) => {
+      swatch.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.textColor = swatch.dataset.color;
+        applyTypography();
+        saveState();
+        palettePopover.classList.remove('open');
+      });
     });
-  }
-  // --- FIN FUNCIONES DE AUDIO ---
 
-  function createEmptyPages(defaultSpanishMiddle = "") {
-    return {
-      es: { topHtml: "", middle: defaultSpanishMiddle, bottomHtml: "", scriptures: {} },
-      occidental: { topHtml: "", middle: "", bottomHtml: "", scriptures: {} },
-      central: { topHtml: "", middle: "", bottomHtml: "", scriptures: {} },
-      oriental: { topHtml: "", middle: "", bottomHtml: "", scriptures: {} }
-    };
-  }
-
-  function createDefaultTract() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="#4a6da7"/><text x="150" y="175" font-family="sans-serif" font-size="22" fill="white" text-anchor="middle" font-weight="bold">Tratado de Ejemplo</text><text x="150" y="210" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Español + 3 variantes</text><text x="150" y="232" font-family="sans-serif" font-size="14" fill="#dce1e7" text-anchor="middle">Con citas y audios</text></svg>`;
-    const pages = createEmptyPages(
-      "¿Qué dice la Biblia sobre el futuro?\n\nEn Salmo 37:29 leemos una hermosa promesa para la humanidad. Además, en Apocalipsis 21:4 Dios promete eliminar el dolor y la muerte.\n\nToca cualquiera de las citas en azul (como Salmo 37:29) para escribir y abrir el texto bíblico."
-    );
-    pages.es.topHtml = '<span style="color: rgb(17, 24, 39);">Buenos días. </span><span style="color: rgb(29, 78, 216);">Estamos visitando a los vecinos</span><span style="color: rgb(17, 24, 39);"> para compartir una breve idea bíblica.</span>';
-    pages.es.bottomHtml = '<span style="color: rgb(220, 38, 38);">Nota importante:</span><span style="color: rgb(17, 24, 39);"> Dejar pendiente la pregunta de la contraportada para la próxima visita.</span>';
-    pages.es.scriptures["Salmo 37:29"] = "“Los justos heredarán la tierra y vivirán en ella para siempre.” (Salmo 37:29)";
-
-    const sample = {
-      id: Date.now(),
-      title: "Tratado de Ejemplo",
-      image: "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg))),
-      pages: pages
-    };
-    saveToDB(sample, () => {
-      if (db) loadTracts();
-      else renderGrid();
-    });
-  }
-
-  function saveToDB(item, callback) {
-    const idx = tracts.findIndex(t => t.id === item.id);
-    if (idx >= 0) tracts[idx] = item;
-    else tracts.push(item);
-    syncLocalStorage();
-
-    if (!db) {
-      if (callback) callback();
-      return;
-    }
-
-    try {
-      const tx = db.transaction("tracts", "readwrite");
-      tx.objectStore("tracts").put(item);
-      tx.oncomplete = () => { if (callback) callback(); };
-      tx.onerror = () => { if (callback) callback(); };
-    } catch (e) {
-      if (callback) callback();
-    }
-  }
-
-  function compressImage(file) {
-    return new Promise((resolve, reject) => {
+    const audioFileInput = document.getElementById('audioFileInput');
+    document.getElementById('addAudioBtn').addEventListener('click', () => audioFileInput.click());
+    audioFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
+      reader.onload = () => {
+        getCurrentEntry().media.push({ type: 'audio', name: file.name, url: reader.result });
+        saveState();
+        renderMedia();
+        showToast('Audio agregado');
+      };
       reader.readAsDataURL(file);
-      reader.onload = event => {
-        const img = new Image();
-        img.src = event.target.result;
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 450;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
-        };
-        img.onerror = () => resolve(event.target.result);
-      };
-      reader.onerror = error => reject(error);
+      e.target.value = '';
     });
-  }
 
-  function readTextFile(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsText(file, "UTF-8");
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = error => reject(error);
-    });
-  }
-
-  function renderGrid() {
-    const grid = document.getElementById("tracts-grid");
-    grid.innerHTML = "";
-    tracts.forEach(t => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.onclick = () => openTract(t.id, "es");
-      card.innerHTML = `
-        <img src="${t.image}" alt="${t.title}">
-        <div class="card-title">${t.title}</div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-
-  function openModal() { document.getElementById("add-modal").style.display = "flex"; }
-  function closeModal() {
-    document.getElementById("add-modal").style.display = "none";
-    document.getElementById("new-title").value = "";
-    document.getElementById("new-img").value = "";
-    document.getElementById("new-txt-file").value = "";
-    document.getElementById("new-tract-text").value = "";
-  }
-
-  function openInstallModal() { document.getElementById("install-modal").style.display = "flex"; }
-  function closeInstallModal() { document.getElementById("install-modal").style.display = "none"; }
-
-  async function loadNewTxtFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    try {
-      const text = await readTextFile(file);
-      document.getElementById("new-tract-text").value = text;
-    } catch (err) {
-      alert("No se pudo leer el archivo de texto.");
-    }
-  }
-
-  async function addNewTract() {
-    const title = document.getElementById("new-title").value.trim();
-    const imgInput = document.getElementById("new-img");
-    const imgFile = imgInput.files && imgInput.files[0];
-    const tractText = document.getElementById("new-tract-text").value;
-    const saveBtn = document.getElementById("save-tract-btn");
-
-    if (!title) {
-      alert("Por favor escribe el título del tratado.");
-      return;
-    }
-    if (!imgFile) {
-      alert("Por favor selecciona una imagen de portada.");
-      return;
-    }
-
-    try {
-      saveBtn.disabled = true;
-      saveBtn.innerText = "Guardando...";
-
-      const imgData = await compressImage(imgFile);
-
-      const newItem = {
-        id: Date.now(),
-        title: title,
-        image: imgData,
-        pages: createEmptyPages(tractText)
-      };
-
-      saveToDB(newItem, () => {
-        saveBtn.disabled = false;
-        saveBtn.innerText = "Guardar Tratado";
-        closeModal();
-        renderGrid();
-      });
-    } catch (err) {
-      saveBtn.disabled = false;
-      saveBtn.innerText = "Guardar Tratado";
-      alert("Ocurrió un error al procesar la imagen: " + err.message);
-    }
-  }
-
-  function ensureTractPages(tract) {
-    if (!tract.pages) {
-      tract.pages = createEmptyPages(tract.tractText || "");
-    }
-    ["es", "occidental", "central", "oriental"].forEach(k => {
-      if (!tract.pages[k]) {
-        tract.pages[k] = { topHtml: "", middle: "", bottomHtml: "", scriptures: {} };
+    const recAudioBtn = document.getElementById('recAudioBtn');
+    recAudioBtn.addEventListener('click', async () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        recAudioBtn.classList.remove('recording');
+        recAudioBtn.textContent = '🎙️ Grabar audio';
+        return;
       }
-      if (tract.pages[k].top && !tract.pages[k].topHtml) {
-        tract.pages[k].topHtml = escapeHtml(tract.pages[k].top);
-      }
-      if (tract.pages[k].bottom && !tract.pages[k].bottomHtml) {
-        tract.pages[k].bottomHtml = escapeHtml(tract.pages[k].bottom);
-      }
-      if (!tract.pages[k].scriptures) {
-        tract.pages[k].scriptures = {};
-      }
-    });
-  }
 
-  function setEditorColor(editorType, hexColor, btnEl) {
-    const editorId = editorType === 'top' ? 'top-text-editor' : 'bottom-text-editor';
-    const editor = document.getElementById(editorId);
-
-    const parent = btnEl.parentElement;
-    parent.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('active'));
-    btnEl.classList.add('active');
-
-    editor.focus();
-    try {
-      document.execCommand('styleWithCSS', false, true);
-      document.execCommand('foreColor', false, hexColor);
-    } catch (e) {
-      console.warn("No se pudo aplicar color:", e);
-    }
-    saveCurrentPage();
-  }
-
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
-
-  function renderMiddleWithBibleRefs(rawText) {
-    const readerEl = document.getElementById("middle-reader-view");
-    if (!rawText || !rawText.trim()) {
-      readerEl.innerHTML = '<span style="color:#94a3b8;">No hay texto aún. Toca "✏️ Editar texto" o "📂 Cargar .txt" para agregar el tratado.</span>';
-      return;
-    }
-
-    const escaped = escapeHtml(rawText);
-    const bibleRegex = /\b(?:[123]\s*)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}(?:\s+de\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?\.?\s+\d{1,3}:\d{1,3}(?:\s*[-–,]\s*\d{1,3})*/g;
-
-    const highlightedHtml = escaped.replace(bibleRegex, (match) => {
-      const cleanRef = match.trim();
-      return `<span class="bible-ref" onclick="toggleScripturePopup('${cleanRef.replace(/'/g, "\\'")}')">${match}</span>`;
-    });
-
-    readerEl.innerHTML = highlightedHtml;
-  }
-
-  function toggleMiddleEditMode() {
-    isEditingMiddle = !isEditingMiddle;
-    const readerEl = document.getElementById("middle-reader-view");
-    const textareaEl = document.getElementById("middle-text-box");
-    const btnEl = document.getElementById("toggle-edit-middle-btn");
-
-    if (isEditingMiddle) {
-      closeScripturePopup();
-      readerEl.style.display = "none";
-      textareaEl.style.display = "block";
-      btnEl.innerText = "✓ Listo (ver citas en azul)";
-      textareaEl.focus();
-    } else {
-      textareaEl.style.display = "none";
-      readerEl.style.display = "block";
-      btnEl.innerText = "✏️ Editar texto";
-      renderMiddleWithBibleRefs(textareaEl.value);
-    }
-  }
-
-  function toggleScripturePopup(refKey) {
-    const popup = document.getElementById("scripture-popup");
-    const titleEl = document.getElementById("scripture-popup-title");
-    const textareaEl = document.getElementById("scripture-popup-textarea");
-
-    if (popup.style.display === "block" && activeScriptureKey === refKey) {
-      closeScripturePopup();
-      return;
-    }
-
-    const tract = tracts.find(t => t.id === currentId);
-    if (!tract) return;
-    ensureTractPages(tract);
-
-    activeScriptureKey = refKey;
-    titleEl.innerText = `📖 Texto bíblico: ${refKey}`;
-    textareaEl.value = tract.pages[currentLang].scriptures[refKey] || "";
-    popup.style.display = "block";
-    loadScriptureAudioUI(refKey);
-    popup.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  function closeScripturePopup() {
-    stopAndResetScriptureAudioUI();
-    document.getElementById("scripture-popup").style.display = "none";
-    activeScriptureKey = null;
-  }
-
-  function saveCurrentScripture() {
-    if (!activeScriptureKey) return;
-    const tract = tracts.find(t => t.id === currentId);
-    if (!tract) return;
-    ensureTractPages(tract);
-
-    tract.pages[currentLang].scriptures[activeScriptureKey] = document.getElementById("scripture-popup-textarea").value;
-    saveToDB(tract, () => {
-      showSavedStatus();
-    });
-  }
-
-  function openTract(id, langKey = "es") {
-    currentId = id;
-    currentLang = langKey;
-    isEditingMiddle = false;
-    closeScripturePopup();
-
-    const tract = tracts.find(t => t.id === id);
-    if (!tract) return;
-
-    ensureTractPages(tract);
-
-    document.getElementById("home-view").style.display = "none";
-    document.getElementById("detail-view").style.display = "block";
-    document.getElementById("detail-title").innerText = tract.title;
-
-    const langInfo = LANG_PAGES[langKey];
-    document.getElementById("label-top-box").innerText = `💬 Introducción / Presentación (${langInfo.name}):`;
-    document.getElementById("label-middle-box").innerText = `📄 Texto del tratado (${langInfo.name}):`;
-    document.getElementById("label-bottom-box").innerText = `📝 Conclusión, textos y observaciones (${langInfo.name}):`;
-
-    const pageData = tract.pages[langKey];
-    document.getElementById("top-text-editor").innerHTML = pageData.topHtml || "";
-    document.getElementById("middle-text-box").value = pageData.middle || "";
-    document.getElementById("bottom-text-editor").innerHTML = pageData.bottomHtml || "";
-
-    document.getElementById("middle-text-box").style.display = "none";
-    document.getElementById("middle-reader-view").style.display = "block";
-    document.getElementById("toggle-edit-middle-btn").innerText = "✏️ Editar texto";
-    renderMiddleWithBibleRefs(pageData.middle || "");
-
-    loadTopAudioUI();
-    renderLanguageButtons(langKey);
-  }
-
-  function renderLanguageButtons(activeLang) {
-    const container = document.getElementById("variants-buttons-container");
-    container.innerHTML = "";
-
-    Object.keys(LANG_PAGES).forEach(key => {
-      const info = LANG_PAGES[key];
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const isActive = key === activeLang;
-      btn.className = `variant-btn ${info.btnClass} ${isActive ? 'active' : ''}`;
-      btn.innerText = isActive ? `✓ ${info.name}` : info.name;
-      btn.onclick = () => openTract(currentId, key);
-      container.appendChild(btn);
-    });
-  }
-
-  async function handleTxtUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const tract = tracts.find(t => t.id === currentId);
-    if (!tract) return;
-
-    try {
-      const text = await readTextFile(file);
-      ensureTractPages(tract);
-      tract.pages[currentLang].middle = text;
-      document.getElementById("middle-text-box").value = text;
-
-      isEditingMiddle = false;
-      document.getElementById("middle-text-box").style.display = "none";
-      document.getElementById("middle-reader-view").style.display = "block";
-      document.getElementById("toggle-edit-middle-btn").innerText = "✏️ Editar texto";
-      renderMiddleWithBibleRefs(text);
-
-      saveToDB(tract, () => {
-        showSavedStatus();
-      });
-    } catch (err) {
-      alert("Error al cargar el archivo de texto.");
-    }
-    event.target.value = "";
-  }
-
-  function saveCurrentPage() {
-    const tract = tracts.find(t => t.id === currentId);
-    if (!tract) return;
-
-    ensureTractPages(tract);
-    tract.pages[currentLang].topHtml = document.getElementById("top-text-editor").innerHTML;
-    tract.pages[currentLang].middle = document.getElementById("middle-text-box").value;
-    tract.pages[currentLang].bottomHtml = document.getElementById("bottom-text-editor").innerHTML;
-
-    saveToDB(tract, () => {
-      showSavedStatus();
-    });
-  }
-
-  function showSavedStatus() {
-    const status = document.getElementById("save-status");
-    status.innerText = "✓ Guardado automáticamente";
-    setTimeout(() => { status.innerText = ""; }, 2000);
-  }
-
-  function deleteCurrentTract() {
-    if (!confirm("¿Seguro que deseas eliminar este tratado, sus traducciones y sus audios?")) return;
-    const idToDelete = currentId;
-    tracts = tracts.filter(t => t.id !== idToDelete);
-    syncLocalStorage();
-    deleteAllAudiosForTract(idToDelete);
-
-    if (db) {
       try {
-        const tx = db.transaction("tracts", "readwrite");
-        tx.objectStore("tracts").delete(idToDelete);
-        tx.oncomplete = () => {
-          goHome();
-          renderGrid();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data.size > 0) recordedChunks.push(ev.data);
         };
-      } catch (e) {
-        goHome();
-        renderGrid();
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = () => {
+            getCurrentEntry().media.push({
+              type: 'audio',
+              name: `Grabación (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`,
+              url: reader.result
+            });
+            saveState();
+            renderMedia();
+            showToast('Grabación guardada');
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        recAudioBtn.classList.add('recording');
+        recAudioBtn.textContent = '⏹️ Detener grabación';
+      } catch (err) {
+        alert('No se pudo acceder al micrófono. Verifica los permisos del navegador.');
       }
-    } else {
-      goHome();
-      renderGrid();
-    }
-  }
-
-  function goHome() {
-    stopAndResetTopAudioUI();
-    closeScripturePopup();
-    document.getElementById("detail-view").style.display = "none";
-    document.getElementById("home-view").style.display = "block";
-    currentId = null;
-    currentLang = "es";
-  }
-
-  initStorage();
-</script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' });
     });
-  }
+
+    const videoFileInput = document.getElementById('videoFileInput');
+    document.getElementById('addVideoBtn').addEventListener('click', () => videoFileInput.click());
+    videoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      getCurrentEntry().media.push({ type: 'video', name: file.name, url });
+      renderMedia();
+      showToast('Video agregado');
+      e.target.value = '';
+    });
+
+    let modalCallback = null;
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalInput = document.getElementById('modalInput');
+    const modalTextarea = document.getElementById('modalTextarea');
+
+    function openModal(title, initialValue, useTextarea, callback) {
+      modalTitle.textContent = title;
+      modalCallback = callback;
+      if (useTextarea) {
+        modalInput.style.display = 'none';
+        modalTextarea.style.display = 'block';
+        modalTextarea.value = initialValue;
+      } else {
+        modalTextarea.style.display = 'none';
+        modalInput.style.display = 'block';
+        modalInput.value = initialValue;
+      }
+      modalBackdrop.classList.add('open');
+      setTimeout(() => (useTextarea ? modalTextarea : modalInput).focus(), 50);
+    }
+
+    document.getElementById('modalCancel').addEventListener('click', () => {
+      modalBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      const val = modalTextarea.style.display === 'block' ? modalTextarea.value : modalInput.value;
+      modalBackdrop.classList.remove('open');
+      if (modalCallback) modalCallback(val);
+    });
+
+    function renderAll() {
+      applyTypography();
+      renderLanguages();
+      renderCategories();
+      renderContent();
+    }
+
+    renderAll();
   </script>
-  
 </body>
 </html>
